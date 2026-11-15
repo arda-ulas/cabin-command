@@ -1,0 +1,59 @@
+# Decisions and open questions
+
+Labels: DECIDED (Arda said so, with date), INFERENCE (reasoning, may be wrong), OPEN (not chosen), UNKNOWN (no data).
+
+## 2026-11-05 and 2026-11-06 Starting point
+- DECIDED: a first AI project, in a familiar domain (car cabin controls), built to learn.
+- DECIDED: every project needs a purpose, a "done when" and a "stop if", or it is parked.
+
+## Concept order (DECIDED 2026-11-04)
+Prompting, structured output, tool calling, validation, then evaluation. A short glossary covers traditional ML,
+on-device models, RAG and agents. The model sits behind a small Kotlin interface so the SDK can change.
+
+## 2026-11-09 Two-zone temperature demo
+
+**DECIDED.** Arda approved this scope in the November 9 Codex discussion. The first demo accepts typed requests to adjust one temperature zone in a simulated cabin. Implementation is pending.
+
+Reset the simulator to driver **20°C** and passenger **19°C** before each example.
+
+| Typed request | Expected behaviour | Final driver / passenger |
+|---|---|---|
+| “Warm up the passenger side by two degrees and leave mine alone.” | The assistant proposes a passenger-side adjustment. Python validates it before the simulator applies it. | 20°C / 21°C |
+| The target zone is unclear. | Ask which side the user means. Keep both settings. | 20°C / 19°C |
+| The requested setting is outside the simulator’s allowed range. | Explain the rejection. Keep both settings. | 20°C / 19°C |
+
+**First session.** Arda chooses the simulator’s allowed temperature range, writes all three requests in his own words, and records both expected final temperatures for each. He then writes the first Python tests and validator himself. Model/provider selection, voice input, Kotlin integration and the AAOS emulator can follow.
+
+Volvo documents climate voice commands in the V60. This is the product reference for the interaction. The temperature range is a design choice for this simulator. [Volvo owner’s manual](https://www.volvocars.com/en-ca/support/car/v60/20w46/article/8189d1e4c7e7ea88c0a81f6f163ea703/9adec79faefb8720c0a8015131fab7cd/)
+
+## 2026-11-13 Allowed temperature range
+
+**DECIDED (Arda, in chat, 2026-11-13).** The simulator's allowed temperature range is **16 to 28 °C, both ends included**. This resolves the range question left open on 2026-11-09. Still OPEN: whether the range is checked against the requested amount or the resulting temperature, and the proposal and result shapes. Arda decides those while writing the tests.
+
+## 2026-11-13 Cabin Command moves to the centre
+
+**DECIDED (Arda, in chat, 2026-11-13).** Cabin Command is now the main project.
+
+Targets, not promises, reforecast at the Nov 20 review:
+- **After the Nov 20 validator:** a live model proposes actions through tool calling or structured output, and the validator checks every proposal. Evaluate on 30–50 commands against a deterministic baseline by Dec 4.
+- **By Dec 18:** minimal deployment. FastAPI service, Docker, one cloud host, tests in CI, every model call logged, public repo, a short write-up. No Kubernetes or Terraform.
+- **By Jan 4:** voice input in front of the same pipeline, measuring the errors voice adds. Stretch goal: an Android/AAOS emulator client calling the service.
+
+Unchanged: Arda writes the learning code; replay tests stay separate from live-model results; no model output bypasses the validator.
+
+**Amended later the same day (Arda, in chat, 2026-11-13): Cabin Command stops at v1.** The goal is to show intent and build beyond the professional work in the same domain, not to grow Cabin Command indefinitely.
+- **v1 done when:** a live model proposes actions; the validator checks every proposal; an evaluation report on 30–50 commands compares the model with the deterministic baseline; a README lets someone else run it; a short write-up explains the results. Target Dec 4.
+- **Stop if:** v1 is done. Further work needs a concrete reason, such as an automotive opportunity.
+- **Moved out:** deployment moves to a second AI project, deployed from day one. **Parked:** voice input and the Android/AAOS emulator client, revisit only for an automotive opportunity. The Dec 18 and Jan 4 targets above are superseded.
+- Project 2 is OPEN. There is no idea yet, and work on it waits until v1 is done.
+
+## Open
+- ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
+- OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.
+- OPEN: language split between the Kotlin console and the Python harness.
+- OPEN: project name (cabin-command is a placeholder).
+- UNKNOWN: pricing for the Gemini Live API and Firebase AI Logic (not read).
+
+## Log
+- 2026-11-06: repo created. First task: pick three demo commands, write the purpose line, and
+  hand-write a Python command validator with at least 8 pytest tests.
