@@ -1,16 +1,25 @@
 def validate(state: dict, proposal: dict):
-    # Part 1: READ
+    """Check a proposed temperature change against the cabin state.
+
+    Returns a result with a decision, a reason code and the expected cabin.
+    Never changes `state` (see requests.md section 6).
+    """
+    # Read: which zone the user wants.
     zone = proposal["zone"]
+
+    # Check 1: no zone means we must ask, and we cannot look it up.
     if zone is None:
         return {
             "decision": "clarify",
             "reason": "missing_zone",
             "final": state.copy(),
         }
-    current = state[zone]
 
-    # Part 2: COMPUTE
+    # Compute: the temperature this change would produce.
+    current = state[zone]
     new_temp = current + proposal["change"]
+
+    # Check 2: the resulting temperature must stay within 16 to 28, inclusive.
     if not (16 <= new_temp <= 28):
         return {
             "decision": "rejected",
@@ -18,11 +27,10 @@ def validate(state: dict, proposal: dict):
             "final": state.copy(),
         }
 
-    # Part 3: BUILD (copy, never touch state)
+    # Build the expected cabin on a copy, so the caller's state is untouched.
     final = state.copy()
     final[zone] = new_temp
 
-    # Part 4: REPORT
     return {
         "decision": "accepted",
         "reason": "ok",

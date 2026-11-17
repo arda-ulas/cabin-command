@@ -1,55 +1,63 @@
+"""Tests for validate(). Each test traces to a row in requests.md section 4."""
+
 from validator import validate
 
 
 def test_passenger_warm_up_by_two():
-    # Arrange: set up everything the code needs
+    """Case 1: a valid change is accepted."""
+    # Arrange
     state = {"driver": 20, "passenger": 19}
     proposal = {"zone": "passenger", "change": 2}
 
-    # Act: run the one thing you're testing
+    # Act
     result = validate(state, proposal)
-    # Assert: check the outcome matches what you expected
 
+    # Assert
     assert result["decision"] == "accepted"
     assert result["reason"] == "ok"
     assert result["final"] == {"driver": 20, "passenger": 21}
 
 
 def test_no_zone_asks_for_clarification():
-    # Arrange: set up everything the code needs
+    """Case 2: no zone given, so ask which side and change nothing."""
+    # Arrange
     state = {"driver": 20, "passenger": 19}
     proposal = {"zone": None, "change": 2}
 
-    # Act: run the one thing you're testing
+    # Act
     result = validate(state, proposal)
 
-    # Assert: check the outcome matches what you expected
+    # Assert
     assert result["decision"] == "clarify"
     assert result["reason"] == "missing_zone"
     assert result["final"] == {"driver": 20, "passenger": 19}
 
+
 def test_passenger_up_ten_is_out_of_range():
-    # Arrange: set up everything the code needs
+    """Case 3: 19 + 10 = 29 is above 28, so reject and change nothing."""
+    # Arrange
     state = {"driver": 20, "passenger": 19}
     proposal = {"zone": "passenger", "change": 10}
 
-    # Act: run the one thing you're testing
+    # Act
     result = validate(state, proposal)
 
-    # Assert: check the outcome matches what you expected
+    # Assert
     assert result["decision"] == "rejected"
     assert result["reason"] == "out_of_range"
     assert result["final"] == {"driver": 20, "passenger": 19}
 
-def test_passenger_down_5_is_out_of_range():
-    # Arrange: set up everything the code needs
+
+def test_passenger_down_five_is_out_of_range():
+    """Case 4: 19 - 5 = 14 is below 16, so reject and change nothing."""
+    # Arrange
     state = {"driver": 20, "passenger": 19}
     proposal = {"zone": "passenger", "change": -5}
 
-    # Act: run the one thing you're testing
+    # Act
     result = validate(state, proposal)
 
-    # Assert: check the outcome matches what you expected
+    # Assert
     assert result["decision"] == "rejected"
     assert result["reason"] == "out_of_range"
-    assert result["final"] == {"driver": 20, "passenger": 19} 
+    assert result["final"] == {"driver": 20, "passenger": 19}
