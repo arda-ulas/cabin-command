@@ -43,16 +43,20 @@ Start state for every row: driver 20 / passenger 19.
 | 2. Unclear zone | "Make it two degrees warmer" | `clarify`, reason `missing_zone`. Ask which side. Nothing changes. | 20 / 19 |
 | 3. Out of range | "Set the passenger side 10 degrees warmer" (19 + 10 = 29, above 28) | `rejected`, reason `out_of_range`. Explain why. Nothing changes. | 20 / 19 |
 | 4. Out of range, too cold (added 2026-11-16) | "Cool the passenger side by five degrees" (19 - 5 = 14, below 16) | `rejected`, reason `out_of_range`. Explain why. Nothing changes. | 20 / 19 |
+| 5. Top edge (added 2026-11-17) | "Warm up the passenger side by nine degrees" (19 + 9 = 28, the top edge) | `accepted`, reason `ok`. | 20 / 28 |
+| 6. Bottom edge (added 2026-11-17) | "Cool the passenger side by three degrees" (19 - 3 = 16, the bottom edge) | `accepted`, reason `ok`. | 20 / 16 |
 
 Outcomes and final temperatures for cases 1 to 3 come from the 2026-11-09 decision. The request wording is Arda's,
 except case 4's, which Claude drafted. Case 4 (Arda, 2026-11-16) was added after review showed the range check covered
-only the top end; it tests the bottom of the 16 to 28 range.
+only the top end; it tests the bottom of the 16 to 28 range. Cases 5 and 6 (Arda, 2026-11-17, wording drafted by
+Claude) pin the inclusive edges from section 3; a `<` in place of `<=` makes them fail (checked 2026-11-17).
 
 ## 5. Shapes, in plain English
 
 Proposal (Arda, 2026-11-15): a zone (driver or passenger) and a change of temperature in whole degrees, positive for
 warmer, negative for cooler. Case 1: zone passenger, change +2. Case 2: zone None, change +2.
 Case 3: zone passenger, change +10. Case 4: zone passenger, change -5.
+Case 5: zone passenger, change +9. Case 6: zone passenger, change -3.
 
 Result (Arda, 2026-11-15): a decision, a reason, a message for the user, and the expected final driver / passenger
 temperatures.
@@ -95,5 +99,5 @@ fractional change) are added as new rows, each with one reason and one test.
 
 From the Nov 20 finish line:
 - Chunk 1: one test (case 1) written first, seen failing, then passing.
-- Iteration: all cases in section 4 (three at first, four since 2026-11-16) have a passing test, and the validator was written by Arda.
+- Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17) have a passing test, and the validator was written by Arda.
 - Every test traces back to a row in section 4.

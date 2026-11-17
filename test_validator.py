@@ -61,3 +61,33 @@ def test_passenger_down_five_is_out_of_range():
     assert result["decision"] == "rejected"
     assert result["reason"] == "out_of_range"
     assert result["final"] == {"driver": 20, "passenger": 19}
+
+
+def test_passenger_up_nine_to_28_is_accepted():
+    """Case 5: 19 + 9 = 28, the top edge, is allowed."""
+    # Arrange
+    state = {"driver": 20, "passenger": 19}
+    proposal = {"zone": "passenger", "change": 9}
+
+    # Act
+    result = validate(state, proposal)
+
+    # Assert
+    assert result["decision"] == "accepted"
+    assert result["reason"] == "ok"
+    assert result["final"] == {"driver": 20, "passenger": 28}
+
+
+def test_passenger_down_three_to_16_is_accepted():
+    """Case 6: 19 - 3 = 16, the bottom edge, is allowed."""
+    # Arrange
+    state = {"driver": 20, "passenger": 19}
+    proposal = {"zone": "passenger", "change": -3}
+
+    # Act
+    result = validate(state, proposal)
+
+    # Assert
+    assert result["decision"] == "accepted"
+    assert result["reason"] == "ok"
+    assert result["final"] == {"driver": 20, "passenger": 16}

@@ -67,3 +67,8 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
   added and run. Observed: `python -m pytest -q`, 4 passed (2026-11-16). Nothing committed since 40b7f35.
   Cold case added as row 4 in `requests.md` section 4 (request wording drafted by Claude). Resume: boundary tests at
   exactly 16 and 28.
+- 2026-11-17: boundary tests. Arda worked out the edge changes (+9 to 28, -3 to 16) and wrote both tests; they passed
+  at once, as predicted, since the code already used `<=`. Mutation check: Arda changed the range check to `<`, only the
+  two boundary tests failed, then he reverted. Claude added the test docstrings and rows 5 and 6 in `requests.md`
+  (wording drafted by Claude). Observed: `python -m pytest -q`, 6 passed. Resume: remaining OPEN items in
+  `requests.md` section 6 (invalid zone, vague amounts), or zero/fractional change.
