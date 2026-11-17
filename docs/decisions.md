@@ -57,3 +57,13 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
 ## Log
 - 2026-11-06: repo created. First task: pick three demo commands, write the purpose line, and
   hand-write a Python command validator with at least 8 pytest tests.
+- 2026-11-14 to 2026-11-16: first iteration spec and validator. Arda decided the open items from the 2026-11-13 entries
+  in `requests.md` (range checked on the resulting temperature, missing zone is `None`, proposal carries a change,
+  validator only reports, reason codes `missing_zone`/`out_of_range`/`ok`); `requests.md` now supersedes those OPEN
+  items. Pushed to a private repo (commit 40b7f35, spec and docs only). Arda wrote `test_validator.py` test-first (four
+  tests: cases 1 to 3 plus passenger -5, too cold) and saw each red before green, except the cold case, whose fix he
+  wrote before running. In `validator.py` Arda wrote the zone and current lookups, `new_temp`, the missing-zone check
+  and the range check; Claude gave, at Arda's request, the `final` copy/write lines and the accepted `return`. Ruff
+  added and run. Observed: `python -m pytest -q`, 4 passed (2026-11-16). Nothing committed since 40b7f35.
+  Cold case added as row 4 in `requests.md` section 4 (request wording drafted by Claude). Resume: boundary tests at
+  exactly 16 and 28.
