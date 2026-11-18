@@ -47,10 +47,40 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
 - **Moved out:** deployment moves to a second AI project, deployed from day one. **Parked:** voice input and the Android/AAOS emulator client, revisit only for an automotive opportunity. The Dec 18 and Jan 4 targets above are superseded.
 - Project 2 is OPEN. There is no idea yet, and work on it waits until v1 is done.
 
+## 2026-11-18 v1 definition amended
+
+**DECIDED (Arda, in chat, 2026-11-18).** Amends the 2026-11-13 v1 definition after research into how this pattern is
+built and evaluated. Goal: no breadth expansion; raise the evidence that the validator works. Target still Dec 4.
+
+v1 is done when:
+1. A live model proposes `{zone, change}` through strict tool use (zone limited to `driver` / `passenger` / null,
+   change an integer).
+2. The validator checks every proposal and keeps all its checks, even those the schema makes unreachable
+   (defense in depth).
+3. Every model call is logged to JSON Lines (command, raw output, proposal, result, latency, tokens, cost). Logs are
+   gitignored; a sample is committed.
+4. An evaluation of 30 to 50 commands, balanced between should-act and should-not-act, 3 trials each, compares the
+   model with the deterministic baseline and reports accuracy, False Executes and false refusals with and without
+   the validator, and consistency.
+5. CI runs ruff and pytest on every push; `requirements-dev.txt` exists.
+6. A README lets someone else run it: problem first, results table, limitations; every claim points to a test,
+   number or file.
+7. A one-page write-up.
+
+Unchanged: stop at v1; no more controls, no voice, no deployment. Python-only (closes the language-split item).
+Still OPEN: provider and model, budget cap, the deterministic baseline's definition, vague amounts.
+
+Sources read 2026-11-18 (Claude-summarised): [Anthropic strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use)
+(schema conformance, not value checks); [OWASP LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
+(enforce authorization downstream, log actions); [arXiv 2609.19630](https://arxiv.org/abs/2609.19630) (in-car voice
+command authorization benchmark, "False Executes", calls for an independent enforcement layer);
+[Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+(20 to 50 tasks, balanced cases, multiple trials, read transcripts).
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.
-- OPEN: language split between the Kotlin console and the Python harness.
+- ~~OPEN: language split between the Kotlin console and the Python harness.~~ **Closed 2026-11-18**: v1 is Python-only. [Decision](#2026-11-18-v1-definition-amended).
 - OPEN: project name (cabin-command is a placeholder).
 - UNKNOWN: pricing for the Gemini Live API and Firebase AI Logic (not read).
 
@@ -86,3 +116,6 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
   passed at once, as predicted, since no check treats 0 specially (a guard test). Claude drafted the `requests.md`
   record. Observed: `python -m pytest -q`, 9 passed. Validator hardening for today is done (unknown zone, missing
   change, zero change); vague amounts stay OPEN. Resume: provider/budget choice, then the README rewrite to v1 scope.
+- 2026-11-18: v1 definition amended (see section above): strict tool use, logging, balanced eval with False
+  Executes, CI. Decided gap by gap in chat after Claude's research. Resume: provider and budget choice, then README
+  rewrite to the v1 scope.
