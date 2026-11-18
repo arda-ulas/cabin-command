@@ -82,3 +82,7 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
   placing it after the zone checks and before the compute step. Claude added the check comments and the
   `requests.md` record (row 8, check order, §6). Observed: `python -m pytest -q`, 8 passed. Resume: zero change; then
   provider/budget choice and the README rewrite.
+- 2026-11-18: zero change. Arda decided a zero change is `accepted` with reason `ok` and wrote the case 9 test; it
+  passed at once, as predicted, since no check treats 0 specially (a guard test). Claude drafted the `requests.md`
+  record. Observed: `python -m pytest -q`, 9 passed. Validator hardening for today is done (unknown zone, missing
+  change, zero change); vague amounts stay OPEN. Resume: provider/budget choice, then the README rewrite to v1 scope.
