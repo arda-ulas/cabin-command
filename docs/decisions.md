@@ -82,8 +82,7 @@ command authorization benchmark, "False Executes", calls for an independent enfo
 **DECIDED (Arda, in chat, 2026-11-18).** v1 uses Anthropic's Claude Haiku 5.5 (`claude-haiku-5-5`) through strict tool
 use, with a $10 spend cap.
 - Why: strict tool use is verified in Anthropic's official docs ([strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use));
-  OpenAI and Google equivalents were seen only in third-party summaries, not verified. Claude made the recommendation
-  and is itself a Claude model, so the recommendation may be biased; the verified-docs reason is the one relied on.
+  OpenAI and Google equivalents were seen only in third-party summaries, not verified.
 - Price: $0.10 input / $0.50 output per 1M tokens (Anthropic model table, cached 2026-11-03; re-check before the
   write-up). Estimate (Claude): about $0.02 per eval run of 150 calls, so the cap is far above expected spend.
 - Account: Arda reports (2026-11-18) he created the Console account, set the spend limit and created an API key.
