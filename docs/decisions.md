@@ -77,9 +77,21 @@ command authorization benchmark, "False Executes", calls for an independent enfo
 [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
 (20 to 50 tasks, balanced cases, multiple trials, read transcripts).
 
+## 2026-11-18 Model provider and budget
+
+**DECIDED (Arda, in chat, 2026-11-18).** v1 uses Anthropic's Claude Haiku 5.5 (`claude-haiku-5-5`) through strict tool
+use, with a $10 spend cap.
+- Why: strict tool use is verified in Anthropic's official docs ([strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use));
+  OpenAI and Google equivalents were seen only in third-party summaries, not verified. Claude made the recommendation
+  and is itself a Claude model, so the recommendation may be biased; the verified-docs reason is the one relied on.
+- Price: $0.10 input / $0.50 output per 1M tokens (Anthropic model table, cached 2026-11-03; re-check before the
+  write-up). Estimate (Claude): about $0.02 per eval run of 150 calls, so the cap is far above expected spend.
+- Account: Arda reports (2026-11-18) he created the Console account, set the spend limit and created an API key.
+  Not verified by Claude. The key stays out of the repo (environment variable; `.env` is gitignored).
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
-- OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.
+- ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
 - ~~OPEN: language split between the Kotlin console and the Python harness.~~ **Closed 2026-11-18**: v1 is Python-only. [Decision](#2026-11-18-v1-definition-amended).
 - OPEN: project name (cabin-command is a placeholder).
 - UNKNOWN: pricing for the Gemini Live API and Firebase AI Logic (not read).
@@ -119,3 +131,5 @@ command authorization benchmark, "False Executes", calls for an independent enfo
 - 2026-11-18: v1 definition amended (see section above): strict tool use, logging, balanced eval with False
   Executes, CI. Decided gap by gap in chat after Claude's research. Resume: provider and budget choice, then README
   rewrite to the v1 scope.
+- 2026-11-18: provider decided: Claude Haiku 5.5, $10 cap (see section above). Arda reports the account, spend limit
+  and API key are set up. Resume: README rewrite to the v1 scope, then the first live call.
