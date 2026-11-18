@@ -77,3 +77,8 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
   zone (5 failed); he fixed it to `not in` (membership). Claude drafted the check comments and the `requests.md`
   record (row 7, check order, §6 DECIDED). Observed: `python -m pytest -q`, 7 passed. Resume: missing key, then zero
   change; then provider/budget choice.
+- 2026-11-18: missing change. Arda decided a proposal without a `"change"` key is `rejected` with reason
+  `missing_change`, wrote the case 8 test first (red: `KeyError: 'change'`) and the `"change" not in proposal` check,
+  placing it after the zone checks and before the compute step. Claude added the check comments and the
+  `requests.md` record (row 8, check order, §6). Observed: `python -m pytest -q`, 8 passed. Resume: zero change; then
+  provider/budget choice and the README rewrite.

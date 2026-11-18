@@ -106,3 +106,18 @@ def test_rear_zone_is_rejected_as_unknown():
     assert result["decision"] == "rejected"
     assert result["reason"] == "unknown_zone"
     assert result["final"] == {"driver": 20, "passenger": 19}
+
+
+def test_no_change_is_rejected_as_missing():
+    """Case 8: change was not specified in proposal, so reject and change nothing."""
+    # Arrange
+    state = {"driver": 20, "passenger": 19}
+    proposal = {"zone": "passenger"}
+
+    # Act
+    result = validate(state, proposal)
+
+    # Assert
+    assert result["decision"] == "rejected"
+    assert result["reason"] == "missing_change"
+    assert result["final"] == {"driver": 20, "passenger": 19}

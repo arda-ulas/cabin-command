@@ -22,11 +22,19 @@ def validate(state: dict, proposal: dict):
             "final": state.copy(),
         }
 
+    # Check 3: no change amount means there is nothing to apply.
+    if "change" not in proposal:
+        return {
+            "decision": "rejected",
+            "reason": "missing_change",
+            "final": state.copy(),
+        }
+
     # Compute: the temperature this change would produce.
     current = state[zone]
     new_temp = current + proposal["change"]
 
-    # Check 3: the resulting temperature must stay within 16 to 28, inclusive.
+    # Check 4: the resulting temperature must stay within 16 to 28, inclusive.
     if not (16 <= new_temp <= 28):
         return {
             "decision": "rejected",
