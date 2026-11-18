@@ -72,3 +72,8 @@ Unchanged: Arda writes the learning code; replay tests stay separate from live-m
   two boundary tests failed, then he reverted. Claude added the test docstrings and rows 5 and 6 in `requests.md`
   (wording drafted by Claude). Observed: `python -m pytest -q`, 6 passed. Resume: remaining OPEN items in
   `requests.md` section 6 (invalid zone, vague amounts), or zero/fractional change.
+- 2026-11-18: invalid zone. Arda decided an unknown zone is `rejected` with reason `unknown_zone`, wrote the case 7
+  test first (red: `KeyError: 'rear'`) and the check. His first attempt used `is not` (identity), which rejected every
+  zone (5 failed); he fixed it to `not in` (membership). Claude drafted the check comments and the `requests.md`
+  record (row 7, check order, §6 DECIDED). Observed: `python -m pytest -q`, 7 passed. Resume: missing key, then zero
+  change; then provider/budget choice.

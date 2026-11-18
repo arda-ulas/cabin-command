@@ -45,11 +45,13 @@ Start state for every row: driver 20 / passenger 19.
 | 4. Out of range, too cold (added 2026-11-16) | "Cool the passenger side by five degrees" (19 - 5 = 14, below 16) | `rejected`, reason `out_of_range`. Explain why. Nothing changes. | 20 / 19 |
 | 5. Top edge (added 2026-11-17) | "Warm up the passenger side by nine degrees" (19 + 9 = 28, the top edge) | `accepted`, reason `ok`. | 20 / 28 |
 | 6. Bottom edge (added 2026-11-17) | "Cool the passenger side by three degrees" (19 - 3 = 16, the bottom edge) | `accepted`, reason `ok`. | 20 / 16 |
+| 7. Unknown zone (added 2026-11-18) | "Warm up the rear by two degrees" (the cabin has no rear zone) | `rejected`, reason `unknown_zone`. Explain which zones exist. Nothing changes. | 20 / 19 |
 
 Outcomes and final temperatures for cases 1 to 3 come from the 2026-11-09 decision. The request wording is Arda's,
 except case 4's, which Claude drafted. Case 4 (Arda, 2026-11-16) was added after review showed the range check covered
 only the top end; it tests the bottom of the 16 to 28 range. Cases 5 and 6 (Arda, 2026-11-17, wording drafted by
 Claude) pin the inclusive edges from section 3; a `<` in place of `<=` makes them fail (checked 2026-11-17).
+Case 7 (Arda, 2026-11-18; wording drafted by Claude) covers a zone the cabin does not have.
 
 ## 5. Shapes, in plain English
 
@@ -57,11 +59,12 @@ Proposal (Arda, 2026-11-15): a zone (driver or passenger) and a change of temper
 warmer, negative for cooler. Case 1: zone passenger, change +2. Case 2: zone None, change +2.
 Case 3: zone passenger, change +10. Case 4: zone passenger, change -5.
 Case 5: zone passenger, change +9. Case 6: zone passenger, change -3.
+Case 7: zone "rear", change +2.
 
 Result (Arda, 2026-11-15): a decision, a reason, a message for the user, and the expected final driver / passenger
 temperatures.
 Decisions (Arda, 2026-11-15): `accepted`, `clarify`, `rejected`.
-Reasons (Arda, 2026-11-15): `missing_zone`, `out_of_range`, `ok`. The reason is a fixed code for tests and evaluation;
+Reasons (Arda, 2026-11-15): `missing_zone`, `out_of_range`, `ok`; `unknown_zone` added 2026-11-18. The reason is a fixed code for tests and evaluation;
 the message is the adaptive, user-facing text.
 
 Order of checks (Arda, 2026-11-15). The first failed check decides; passing all gives `ok`:
@@ -69,10 +72,12 @@ Order of checks (Arda, 2026-11-15). The first failed check decides; passing all 
 | Order | Check | If it fails: reason | Decision |
 |---|---|---|---|
 | 1 | Is a zone given? | `missing_zone` | `clarify` |
-| 2 | Is current + change inside 16 to 28? | `out_of_range` | `rejected` |
+| 2 | Is the zone one the cabin has? (added 2026-11-18) | `unknown_zone` | `rejected` |
+| 3 | Is current + change inside 16 to 28? | `out_of_range` | `rejected` |
 | - | All checks passed | `ok` | `accepted` |
 
-Check 1 comes first because a proposal with no zone cannot be range-checked. New cases (invalid zone, zero change,
+Check 1 comes first because a proposal with no zone cannot be range-checked. Check 2 comes before the range check
+because the zone must be known before its current temperature can be read. New cases (invalid zone, zero change,
 fractional change) are added as new rows, each with one reason and one test.
 
 ## 6. Decisions and open questions
@@ -93,11 +98,12 @@ fractional change) are added as new rows, each with one reason and one test.
   step. The result's temperatures are what the validator expects, not a confirmed cabin state.
 - DECIDED (Arda, 2026-11-15): priority for this iteration is the validator. The simulation stays minimal (two numbers).
 - OPEN: vague amounts ("make it warmer", no number). Not one of the three cases; may be a later case with a default step.
-- OPEN: what happens to an invalid zone (a typo or a zone the cabin does not have)? Not one of the three cases; may be a later case.
+- DECIDED (Arda, 2026-11-18): a zone the cabin does not have (a typo or "rear") is rejected with reason
+  `unknown_zone`; nothing changes. Typos are not guessed or corrected. (Was OPEN.)
 
 ## 7. Done when
 
 From the Nov 20 finish line:
 - Chunk 1: one test (case 1) written first, seen failing, then passing.
-- Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17) have a passing test, and the validator was written by Arda.
+- Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17, seven since 2026-11-18) have a passing test, and the validator was written by Arda.
 - Every test traces back to a row in section 4.

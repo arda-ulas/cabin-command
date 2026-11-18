@@ -14,12 +14,19 @@ def validate(state: dict, proposal: dict):
             "reason": "missing_zone",
             "final": state.copy(),
         }
+    # Check 2: a zone the cabin does not have (a typo, or "rear") is rejected.
+    elif zone not in state:
+        return {
+            "decision": "rejected",
+            "reason": "unknown_zone",
+            "final": state.copy(),
+        }
 
     # Compute: the temperature this change would produce.
     current = state[zone]
     new_temp = current + proposal["change"]
 
-    # Check 2: the resulting temperature must stay within 16 to 28, inclusive.
+    # Check 3: the resulting temperature must stay within 16 to 28, inclusive.
     if not (16 <= new_temp <= 28):
         return {
             "decision": "rejected",

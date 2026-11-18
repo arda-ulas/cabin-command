@@ -91,3 +91,18 @@ def test_passenger_down_three_to_16_is_accepted():
     assert result["decision"] == "accepted"
     assert result["reason"] == "ok"
     assert result["final"] == {"driver": 20, "passenger": 16}
+
+
+def test_rear_zone_is_rejected_as_unknown():
+    """Case 7: the cabin has no "rear" zone, so reject and change nothing."""
+    # Arrange
+    state = {"driver": 20, "passenger": 19}
+    proposal = {"zone": "rear", "change": 2}
+
+    # Act
+    result = validate(state, proposal)
+
+    # Assert
+    assert result["decision"] == "rejected"
+    assert result["reason"] == "unknown_zone"
+    assert result["final"] == {"driver": 20, "passenger": 19}
