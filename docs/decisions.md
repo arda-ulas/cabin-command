@@ -149,3 +149,8 @@ use, with a $10 spend cap.
   widened check 3 to `"change" not in proposal or proposal["change"] is None`, key test first so case 8 never reads a
   missing key. First attempt compared the string `"change"` to `None`; fixed to read the value. Claude drafted the
   records. Observed: `python -m pytest -q`, 12 passed. Resume: JSON Lines logger, then CI.
+- 2026-11-19: logger designed, not built. Arda decided the logging record (`requests.md` §9): 20 fields from a `run()`
+  function in `runner.py`, one `.jsonl` file per run in a gitignored `logs/`. This adds fields to v1 item 3 (ids,
+  trial, state, request_id, tool_version, error, final); it does not change item 3's sample-commit rule. A second
+  review and an audit, both by fresh agents, corrected Claude's first field list and draft. Resume: build `run()`
+  test-first with a fake `call_model`, then one live run.

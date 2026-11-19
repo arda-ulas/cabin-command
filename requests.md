@@ -137,3 +137,28 @@ Wording drafted by Claude; decisions are Arda's (2026-11-18).
 - DECIDED (Arda, 2026-11-19, after the first live call): `zone` is written with `anyOf` (a string from
   `"driver"`/`"passenger"`, or null). Strict mode rejected an `enum` combined with a type list
   (`["string", "null"]`), so the two options are separate rules.
+
+## 9. Logger (added 2026-11-19)
+
+Wording drafted by Claude; decisions are Arda's (2026-11-19). Claude's first field list missed fields that item 3 of
+the v1 definition in `docs/decisions.md` already requires; a second review and an audit corrected it.
+
+- DECIDED (Arda): every model call writes one JSON Lines record, from a `run()` function in `runner.py` that calls
+  the model, unpacks the proposal, validates it and logs the outcome.
+- DECIDED (Arda): each record has these 20 fields:
+  - Identify: `time`, `run_id`, `case_id`, `trial`, `model`, `tool_version`, `request_id`
+  - Input: `command`, `state` (the starting cabin)
+  - Model output: `stop_reason`, `raw` (the reply's content blocks only, serialized), `proposal`
+  - Decision: `decision`, `reason`, `final` (the validator's result as it was then, not recomputed later)
+  - Cost and speed: `input_tokens`, `output_tokens`, `cost_usd`, `latency_ms`
+  - Failure: `error` (null unless the call failed; a failed call still writes a record)
+- DECIDED (Arda): when there is no proposal (a text-only reply or a failed call), `decision`, `reason` and `final`
+  are null; `stop_reason` and `error` say why.
+- DECIDED (Arda): records go in `logs/`, one `.jsonl` file per run named by `run_id`; `logs/` is gitignored. A
+  sample log is committed (v1 item 3); which run it comes from is chosen at the eval step.
+- DECIDED (Arda, taking Claude's recommendation): `tool_version` is a constant in `runner.py`, starting at `"v1"`,
+  changed whenever `TOOL` changes, so results from different tool wordings are never mixed.
+- Never logged: the API key.
+- Moved to the eval step (Claude's note, not yet decided): how to score "without the validator". A proposal with a
+  null zone or a null change could not be executed either, so the rule needs care. The answer key should also hold
+  the expected zone and change, so an accepted wrong action is not scored as correct.
