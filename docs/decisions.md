@@ -144,3 +144,8 @@ use, with a $10 spend cap.
   `set -a; source .env; set +a`. A key was pasted at the shell prompt by mistake; Arda created a new key (revoking the
   old one: Arda to confirm). Observed: `python -m pytest -q`, 11 passed. Resume: case 10 (null change in the
   validator), then the JSON Lines logger.
+- 2026-11-19: null change (case 10). Arda chose to fix it in the validator, not the runner, so the validator
+  protects itself whoever sends the proposal. He wrote the case 10 test first (red: `TypeError` on `19 + None`), then
+  widened check 3 to `"change" not in proposal or proposal["change"] is None`, key test first so case 8 never reads a
+  missing key. First attempt compared the string `"change"` to `None`; fixed to read the value. Claude drafted the
+  records. Observed: `python -m pytest -q`, 12 passed. Resume: JSON Lines logger, then CI.

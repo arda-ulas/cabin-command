@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+
 from runner import extract_proposal
 
 

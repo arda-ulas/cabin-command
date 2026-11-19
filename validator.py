@@ -22,8 +22,9 @@ def validate(state: dict, proposal: dict):
             "final": state.copy(),
         }
 
-    # Check 3: no change amount means there is nothing to apply.
-    if "change" not in proposal:
+    # Check 3: a missing or null change amount means there is nothing to apply.
+    # The key test comes first, so a missing key never reaches proposal["change"].
+    if "change" not in proposal or proposal["change"] is None:
         return {
             "decision": "rejected",
             "reason": "missing_change",

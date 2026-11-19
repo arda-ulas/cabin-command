@@ -136,3 +136,18 @@ def test_passenger_zero_change_is_accepted():
     assert result["decision"] == "accepted"
     assert result["reason"] == "ok"
     assert result["final"] == {"driver": 20, "passenger": 19}
+
+
+def test_null_change_is_rejected_as_missing():
+    """Case 10: change is null (no amount given), so reject and change nothing."""
+    # Arrange
+    state = {"driver": 20, "passenger": 19}
+    proposal = {"zone": "passenger", "change": None}
+
+    # Act
+    result = validate(state, proposal)
+
+    # Assert
+    assert result["decision"] == "rejected"
+    assert result["reason"] == "missing_change"
+    assert result["final"] == {"driver": 20, "passenger": 19}

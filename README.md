@@ -32,7 +32,7 @@ Two layers, each holding without trusting the other:
 |---|---|---|
 | 1 | Is a zone given? | `clarify`, `missing_zone` |
 | 2 | Is it a zone this cabin has? | `rejected`, `unknown_zone` |
-| 3 | Is a change amount given? | `rejected`, `missing_change` |
+| 3 | Is a change amount given (not missing, not null)? | `rejected`, `missing_change` |
 | 4 | Is the resulting temperature within 16 to 28 °C? | `rejected`, `out_of_range` |
 | - | All passed | `accepted`, `ok` |
 
@@ -40,7 +40,7 @@ Two layers, each holding without trusting the other:
 
 | Part | State |
 |---|---|
-| Validator and unit tests | Done: 9 cases, each traced to the [spec](requests.md) |
+| Validator and unit tests | Done: 10 cases, each traced to the [spec](requests.md) |
 | Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 2 unit tests |
 | Logging of every model call | Not started |
 | Evaluation (30 to 50 commands, model vs. baseline, with and without the validator) | Not started |

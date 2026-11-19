@@ -48,6 +48,7 @@ Start state for every row: driver 20 / passenger 19.
 | 7. Unknown zone (added 2026-11-18) | "Warm up the rear by two degrees" (the cabin has no rear zone) | `rejected`, reason `unknown_zone`. Explain which zones exist. Nothing changes. | 20 / 19 |
 | 8. Missing change (added 2026-11-18) | A proposal with a zone but no change amount (e.g. a model omits the field) | `rejected`, reason `missing_change`. Nothing changes. | 20 / 19 |
 | 9. Zero change (added 2026-11-18) | "Warm up the passenger side by zero degrees" (19 + 0 = 19) | `accepted`, reason `ok`. A no-op; nothing changes. | 20 / 19 |
+| 10. Null change (added 2026-11-19) | "Make the passenger side warmer" (no amount; the model sends change as null) | `rejected`, reason `missing_change`. Nothing changes. | 20 / 19 |
 
 Outcomes and final temperatures for cases 1 to 3 come from the 2026-11-09 decision. The request wording is Arda's,
 except case 4's, which Claude drafted. Case 4 (Arda, 2026-11-16) was added after review showed the range check covered
@@ -56,6 +57,8 @@ Claude) pin the inclusive edges from section 3; a `<` in place of `<=` makes the
 Case 7 (Arda, 2026-11-18; wording drafted by Claude) covers a zone the cabin does not have.
 Case 8 (Arda, 2026-11-18; wording drafted by Claude) covers a proposal whose `"change"` key is absent.
 Case 9 (Arda, 2026-11-18; wording drafted by Claude) pins that a zero change is accepted; it passed without new code.
+Case 10 (Arda, 2026-11-19; wording drafted by Claude) covers a `"change"` key that is present but null, which the
+model may send (section 8); before the fix it crashed on `19 + None`.
 
 ## 5. Shapes, in plain English
 
@@ -64,7 +67,7 @@ warmer, negative for cooler. Case 1: zone passenger, change +2. Case 2: zone Non
 Case 3: zone passenger, change +10. Case 4: zone passenger, change -5.
 Case 5: zone passenger, change +9. Case 6: zone passenger, change -3.
 Case 7: zone "rear", change +2. Case 8: zone passenger, no `"change"` key.
-Case 9: zone passenger, change 0.
+Case 9: zone passenger, change 0. Case 10: zone passenger, change `None`.
 
 Result (Arda, 2026-11-15): a decision, a reason, a message for the user, and the expected final driver / passenger
 temperatures.
@@ -84,7 +87,7 @@ Order of checks (Arda, 2026-11-15). The first failed check decides; passing all 
 
 Check 1 comes first because a proposal with no zone cannot be range-checked. Check 2 comes before the range check
 because the zone must be known before its current temperature can be read. Check 3 comes after the zone checks, so
-zone problems are reported first, and before the range check, which needs the amount. New cases (invalid zone, zero change,
+zone problems are reported first, and before the range check, which needs the amount. Since 2026-11-19 check 3 also treats a null change as missing. New cases (invalid zone, zero change,
 fractional change) are added as new rows, each with one reason and one test.
 
 ## 6. Decisions and open questions
@@ -117,7 +120,7 @@ fractional change) are added as new rows, each with one reason and one test.
 
 From the Nov 20 finish line:
 - Chunk 1: one test (case 1) written first, seen failing, then passing.
-- Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17, nine since 2026-11-18) have a passing test, and the validator was written by Arda.
+- Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17, nine since 2026-11-18, ten since 2026-11-19) have a passing test, and the validator was written by Arda.
 - Every test traces back to a row in section 4.
 
 ## 8. Runner: the model call (added 2026-11-18)
