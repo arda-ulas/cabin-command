@@ -131,3 +131,6 @@ Wording drafted by Claude; decisions are Arda's (2026-11-18).
 - DECIDED (Arda, taking Claude's recommendation): `change` may be null, so the model can say "no amount given"
   instead of inventing one. A null change is treated like a missing one: `rejected`, `missing_change`.
   This adds acceptance case 10.
+- DECIDED (Arda, 2026-11-19, after the first live call): `zone` is written with `anyOf` (a string from
+  `"driver"`/`"passenger"`, or null). Strict mode rejected an `enum` combined with a type list
+  (`["string", "null"]`), so the two options are separate rules.

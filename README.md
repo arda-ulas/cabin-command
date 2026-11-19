@@ -41,7 +41,7 @@ Two layers, each holding without trusting the other:
 | Part | State |
 |---|---|
 | Validator and unit tests | Done: 9 cases, each traced to the [spec](requests.md) |
-| Live model call | Not started |
+| Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 2 unit tests |
 | Logging of every model call | Not started |
 | Evaluation (30 to 50 commands, model vs. baseline, with and without the validator) | Not started |
 | CI | Not started |
@@ -53,7 +53,7 @@ Requires Python 3.10 or newer.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install pytest ruff
+python -m pip install pytest ruff anthropic
 python -m pytest -q
 ```
 

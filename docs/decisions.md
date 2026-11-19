@@ -132,3 +132,15 @@ use, with a $10 spend cap.
   rewrite to the v1 scope.
 - 2026-11-18: provider decided: Claude Haiku 5.5, $10 cap (see section above). Arda reports the account, spend limit
   and API key are set up. Resume: README rewrite to the v1 scope, then the first live call.
+- 2026-11-19: runner. Arda decided the runner rules (`requests.md` §8: tool fields match the validator, a text-only
+  reply gives `None`, `change` may be null) and wrote `extract_proposal` test-first (test 1 red on the missing
+  module, then green; test 2 pins the text-only case). He wrote the `TOOL` definition and `call_model`
+  (`claude-haiku-5-5`, `max_tokens=2048`, no `temperature`, which SDK 2.x / API version 2026-10-21 rejects); Claude
+  gave the shape from the bundled API docs. First live call failed with a 400: strict mode rejected `"type":
+  ["string", "null"]` combined with an `enum` ("Enum value 'driver' does not match declared type"); fixed with
+  `anyOf` (a string enum, or null). Second call: `stop_reason: tool_use`, input `{'zone': 'passenger', 'change': 2}`,
+  457 tokens in / 75 out (about $0.0001); the real reply matched the test fake. End to end, case 1's command gave
+  `accepted`, `ok`, final 20 / 21. The API key now lives in a gitignored `.env`, loaded with
+  `set -a; source .env; set +a`. A key was pasted at the shell prompt by mistake; Arda created a new key (revoking the
+  old one: Arda to confirm). Observed: `python -m pytest -q`, 11 passed. Resume: case 10 (null change in the
+  validator), then the JSON Lines logger.

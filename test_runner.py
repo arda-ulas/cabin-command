@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 from runner import extract_proposal
 
+
 def test_extracts_tool_input_from_tool_use_block():
     # Arrange: build a fake reply, like the model would send for case 1.
     block = SimpleNamespace(type="tool_use", input={"zone": "passenger", "change": 2})
