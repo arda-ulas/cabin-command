@@ -119,3 +119,15 @@ From the Nov 20 finish line:
 - Chunk 1: one test (case 1) written first, seen failing, then passing.
 - Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17, nine since 2026-11-18) have a passing test, and the validator was written by Arda.
 - Every test traces back to a row in section 4.
+
+## 8. Runner: the model call (added 2026-11-18)
+
+Wording drafted by Claude; decisions are Arda's (2026-11-18).
+
+- DECIDED (Arda): the model gets one tool, `adjust_temperature`, whose fields match the proposal exactly:
+  `zone` (`"driver"`, `"passenger"` or null) and `change` (a whole number or null). Nothing else.
+- DECIDED (Arda): if the model replies with text and no tool call, the runner returns `None` (no proposal).
+  Nothing reaches the validator and nothing changes. The evaluation counts these.
+- DECIDED (Arda, taking Claude's recommendation): `change` may be null, so the model can say "no amount given"
+  instead of inventing one. A null change is treated like a missing one: `rejected`, `missing_change`.
+  This adds acceptance case 10.
