@@ -153,7 +153,7 @@ the v1 definition in `docs/decisions.md` already requires; a second review and a
   - Cost and speed: `input_tokens`, `output_tokens`, `cost_usd`, `latency_ms`
   - Failure: `error` (null unless the call failed; a failed call still writes a record)
 - DECIDED (Arda): when there is no proposal (a text-only reply or a failed call), `decision`, `reason` and `final`
-  are null; `stop_reason` and `error` say why.
+  are null; `stop_reason` (text-only reply) or `error` (failed call) says why.
 - DECIDED (Arda): records go in `logs/`, one `.jsonl` file per run named by `run_id`; `logs/` is gitignored. A
   sample log is committed (v1 item 3); which run it comes from is chosen at the eval step.
 - DECIDED (Arda, taking Claude's recommendation): `tool_version` is a constant in `runner.py`, starting at `"v1"`,
@@ -162,3 +162,15 @@ the v1 definition in `docs/decisions.md` already requires; a second review and a
 - Moved to the eval step (Claude's note, not yet decided): how to score "without the validator". A proposal with a
   null zone or a null change could not be executed either, so the rule needs care. The answer key should also hold
   the expected zone and change, so an accepted wrong action is not scored as correct.
+- DECIDED (Arda, 2026-11-26): `run()` takes `log_dir` as an optional argument, defaulting to `"logs"`, so tests
+  can write to a temporary folder instead.
+- DECIDED (Arda, 2026-11-26): `run()` catches only `anthropic.APIError` (no connection, bad key, rate limit,
+  server error). Any other exception is a bug in our code and still crashes loudly.
+- DECIDED (Arda, 2026-11-26): after logging a failed call, `run()` returns normally, so one failure does not stop
+  an eval.
+- DECIDED (Arda, taking Claude's recommendation): `error` is the exception type and message, for example
+  `"APIConnectionError: Connection error."`. On a failed call, every field a reply would supply (`request_id`,
+  `stop_reason`, tokens, `cost_usd`, `raw`) is also null; `latency_ms` is the time until the failure.
+- Status (2026-11-26): implemented and tested for all three outcomes: a tool call, a failed call, and a text-only
+  reply. One live run (`live-1`) wrote a correct record: accepted, 455 input and 75 output tokens, $0.000083,
+  about 3.6 s.

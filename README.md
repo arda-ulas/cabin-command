@@ -41,8 +41,8 @@ Two layers, each holding without trusting the other:
 | Part | State |
 |---|---|
 | Validator and unit tests | Done: 10 cases, each traced to the [spec](requests.md) |
-| Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 2 unit tests |
-| Logging of every model call | Not started |
+| Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 5 unit tests |
+| Logging of every model call | Done: `run()` writes one JSON Lines record per call to `logs/`, tested for a tool call, a failed call and a text-only reply; one live run (2026-11-26) |
 | Evaluation (30 to 50 commands, model vs. baseline, with and without the validator) | Not started |
 | CI | Not started |
 

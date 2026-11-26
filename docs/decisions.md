@@ -154,3 +154,14 @@ use, with a $10 spend cap.
   trial, state, request_id, tool_version, error, final); it does not change item 3's sample-commit rule. A second
   review and an audit, both by fresh agents, corrected Claude's first field list and draft. Resume: build `run()`
   test-first with a fake `call_model`, then one live run.
+- 2026-11-26: logger built. Arda wrote `run()` test-first in `runner.py` with a fake `call_model`
+  (`monkeypatch`) and a temporary log folder (`tmp_path`). Test A (accepted tool call) went red on the missing
+  `run`, then green (commit 213916c). Arda decided `log_dir` is an optional argument, `run()` catches only
+  `anthropic.APIError` (our own bugs still crash), and a failed call is logged and `run()` returns so an eval
+  continues (`requests.md` §9). Test C (failed call: the fake raises `APIConnectionError`) and Test B (text-only
+  reply: a real `TextBlock`, `stop_reason: end_turn`) each went red first, C on the escaping error and B on
+  `validate(None)`. Arda chose to move the file writing into a `write_record` helper so every path writes one
+  line. At Arda's request Claude wrote the record dict, most asserts, the `except` branch and the text-only `if`
+  (commit d0f2628). `logs/` gitignored. Live run `live-1`: case 1 accepted, 455 tokens in / 75 out, $0.000083,
+  about 3.6 s; the Test A fake (457 / 75) matched. Observed: `python -m pytest -q`, 15 passed. Resume: the eval
+  set (consider a "rear seats" case), then CI.
