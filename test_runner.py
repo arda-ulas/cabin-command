@@ -1,8 +1,10 @@
 import json
 from types import SimpleNamespace
 
+import anthropic
+import httpx2
 import pytest
-from anthropic.types import ToolUseBlock
+from anthropic.types import TextBlock, ToolUseBlock
 
 import runner
 from runner import extract_proposal
@@ -81,4 +83,107 @@ def test_run_logs_accepted_tool_call(tmp_path, monkeypatch):
     assert record["input_tokens"] == 457
     assert record["output_tokens"] == 75
     assert record["cost_usd"] == pytest.approx(0.0000832)
+    assert record["error"] is None
+
+
+def test_run_logs_api_error(tmp_path, monkeypatch):
+    """Path C: the API call fails, so the log line holds the error and no verdict."""
+
+    # Arrange: a fake call_model that fails like a dropped connection.
+    def fake_call_model(command):
+        raise anthropic.APIConnectionError(
+            request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+        )
+
+    monkeypatch.setattr(runner, "call_model", fake_call_model)
+    state = {"driver": 20, "passenger": 19}
+
+    # Act
+    runner.run(
+        command="Warm up the passenger side by 2",
+        state=state,
+        run_id="test-run",
+        case_id=1,
+        trial=1,
+        log_dir=tmp_path,
+    )
+
+    # Assert: still exactly one line, even though the call failed.
+    lines = (tmp_path / "test-run.jsonl").read_text().splitlines()
+    assert len(lines) == 1
+    record = json.loads(lines[0])
+    # The inputs and labels are kept, so the failed run can be found later.
+    assert record["run_id"] == "test-run"
+    assert record["case_id"] == 1
+    assert record["trial"] == 1
+    assert record["command"] == "Warm up the passenger side by 2"
+    assert record["state"] == {"driver": 20, "passenger": 19}
+    # No reply came back, so everything a reply would provide is None.
+    assert record["proposal"] is None
+    assert record["decision"] is None
+    assert record["reason"] is None
+    assert record["final"] is None
+    assert record["request_id"] is None
+    assert record["stop_reason"] is None
+    assert record["input_tokens"] is None
+    assert record["output_tokens"] is None
+    # The error says what went wrong.
+    assert "APIConnectionError" in record["error"]
+
+
+def test_model_replies_text_not_filled_form(tmp_path, monkeypatch):
+    """Path B: the model replies in words, so the log line holds the reply but no verdict."""
+    # Arrange: a fake text-only reply and a fake call_model that returns it.
+    block = TextBlock(
+        type="text",
+        text="Which side do you mean?",
+    )
+    response = SimpleNamespace(
+        content=[block],
+        stop_reason="end_turn",
+        id="msg_fake",
+        usage=SimpleNamespace(input_tokens=457, output_tokens=75),
+    )
+
+    def fake_call_model(command):
+        return response
+
+    monkeypatch.setattr(runner, "call_model", fake_call_model)
+    state = {"driver": 20, "passenger": 19}
+
+    # Act
+    runner.run(
+        command="Make it warmer",
+        state=state,
+        run_id="test-run",
+        case_id=1,
+        trial=1,
+        log_dir=tmp_path,
+    )
+
+    # Assert: exactly one line, holding the reply's text but no verdict.
+    lines = (tmp_path / "test-run.jsonl").read_text().splitlines()
+    assert len(lines) == 1
+    record = json.loads(lines[0])
+    # The words the model said are kept in raw.
+    assert record["raw"][0]["type"] == "text"
+    assert record["raw"][0]["text"] == "Which side do you mean?"
+    # No form, so no verdict.
+    assert record["proposal"] is None
+    assert record["decision"] is None
+    assert record["reason"] is None
+    assert record["final"] is None
+    # The inputs and labels are kept.
+    assert record["run_id"] == "test-run"
+    assert record["case_id"] == 1
+    assert record["trial"] == 1
+    assert record["command"] == "Make it warmer"
+    assert record["state"] == {"driver": 20, "passenger": 19}
+    # A real reply came back, so its details and cost are logged.
+    assert record["request_id"] == "msg_fake"
+    assert record["stop_reason"] == "end_turn"
+    assert record["input_tokens"] == 457
+    assert record["output_tokens"] == 75
+    assert record["cost_usd"] == pytest.approx(0.0000832)
+    # A text reply is a valid outcome, not an error.
     assert record["error"] is None

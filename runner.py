@@ -69,14 +69,56 @@ def extract_proposal(response):
     # No tool_use block found: Python returns None here.
 
 
+def write_record(record, run_id, log_dir):
+    """Append one record as a JSON line to <log_dir>/<run_id>.jsonl, creating the folder if needed."""
+    Path(log_dir).mkdir(parents=True, exist_ok=True)
+    log_file = Path(log_dir) / f"{run_id}.jsonl"
+    with open(log_file, "a") as f:
+        f.write(json.dumps(record) + "\n")
+
+
 def run(command, state, run_id, case_id, trial, log_dir="logs"):
     """Run one command end to end and append one log record (requests.md section 9)."""
     start = time.perf_counter()
-    response = call_model(command)
+    try:
+        response = call_model(command)
+    except anthropic.APIError as e:
+        # The call failed (no connection, bad key, rate limit, server error):
+        # log it with no verdict and return, so the eval loop can carry on.
+        latency_ms = (time.perf_counter() - start) * 1000
+        record = {
+            "run_id": run_id,
+            "case_id": case_id,
+            "trial": trial,
+            "command": command,
+            "state": state,
+            "proposal": None,
+            "decision": None,
+            "reason": None,
+            "final": None,
+            "model": MODEL,
+            "tool_version": TOOL_VERSION,
+            "request_id": None,
+            "stop_reason": None,
+            "input_tokens": None,
+            "output_tokens": None,
+            "cost_usd": None,
+            "latency_ms": latency_ms,
+            "time": datetime.now(UTC).isoformat(),
+            "error": f"{type(e).__name__}: {e}",
+            "raw": None,
+        }
+        write_record(record, run_id, log_dir)
+        return
+
     latency_ms = (time.perf_counter() - start) * 1000
     proposal = extract_proposal(response)
 
-    result = validate(state, proposal)
+    # A text-only reply has no form to check, so there is no verdict.
+    if proposal is None:
+        result = {"decision": None, "reason": None, "final": None}
+    else:
+        result = validate(state, proposal)
 
     record = {
         "run_id": run_id,
@@ -105,8 +147,4 @@ def run(command, state, run_id, case_id, trial, log_dir="logs"):
         "raw": [block.model_dump(mode="json") for block in response.content],
     }
 
-    # Append one JSON line to logs/<run_id>.jsonl, creating the folder on the first run.
-    Path(log_dir).mkdir(parents=True, exist_ok=True)
-    log_file = Path(log_dir) / f"{run_id}.jsonl"
-    with open(log_file, "a") as f:
-        f.write(json.dumps(record) + "\n")
+    write_record(record, run_id, log_dir)
