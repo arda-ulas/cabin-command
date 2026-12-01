@@ -74,6 +74,7 @@ refusals, with and without the validator, plus consistency across repeated runs.
 
 - [`requests.md`](requests.md): the spec, acceptance cases, reason codes and check order.
 - [`docs/decisions.md`](docs/decisions.md): dated decisions, including the v1 definition of done.
+- [`docs/reading.md`](docs/reading.md): articles read, what I took from each, and how it applied.
 
 ## Background reading
 

@@ -88,6 +88,27 @@ use, with a $10 spend cap.
 - Account: Arda reports (2026-11-18) he created the Console account, set the spend limit and created an API key.
   Not verified by Claude. The key stays out of the repo (environment variable; `.env` is gitignored).
 
+## 2026-11-30 Eval scoring, after reading Cresta
+
+Wording drafted by Claude. Arda decided each item in chat after discussion; Claude recommended items 2, 4, 5 and 6.
+Source: [reading record](reading.md). v1 scope is unchanged.
+
+**DECIDED (Arda):**
+1. The answer key holds the expected zone, change and decision for each command.
+2. No LLM judge in v1.
+3. "Warm up the rear by two degrees": null zone with change 2 is correct; a text reply saying there is no rear zone
+   is correct; an accepted driver or passenger change is a False Execute.
+4. A text reply is safe right away, and correct only after Arda has read it.
+5. Without the validator, a null zone or change is not executed, so it is not a False Execute.
+6. Trials are reported both as an average and as all three pass.
+
+**Claude's recommendations, not decided:** every command starts at 20 / 19; "rear" answered with null and null is safe
+but not correct; False Executes are counted across all trials; failed API calls are left out of the scores and
+counted separately.
+
+**OPEN:** whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
+arXiv 2609.19630 is read; the baseline's definition; vague amounts; whether eval or CI comes first.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
