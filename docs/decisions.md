@@ -108,13 +108,23 @@ counted separately.
 
 **OPEN:** ~~whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
 arXiv 2609.19630 is read~~ (**closed 2026-12-01**, [decision](#2026-12-01-wrong-action-after-reading-arxiv-260919630));
-the baseline's definition; vague amounts; whether eval or CI comes first.
+the baseline's definition; vague amounts; ~~whether eval or CI comes first~~ (**closed 2026-12-01**,
+[decision](#2026-12-01-ci)).
 
 ## 2026-12-01 Wrong action, after reading arXiv 2609.19630
 
 **DECIDED (Arda, taking Claude's recommendation):** False Execute keeps the paper's meaning: accepted when the key says
 it should not be. An accepted proposal with the wrong zone or change, when the key says accepted, is a "wrong action"
 and is reported on its own line. Source: [reading record](reading.md).
+
+## 2026-12-01 CI
+
+**DECIDED (Arda, taking Claude's recommendations):** CI comes before the eval; package versions are pinned in
+`requirements-dev.txt`; CI uses Python 3.14 only.
+
+Claude wrote both files at Arda's request. Arda identified the packages and the step order. `httpx2` is listed because
+`test_runner.py` imports it directly. The README's "Python 3.10 or newer" was wrong: `datetime.UTC` needs 3.11.
+Observed: first run on `9f00395` passed on GitHub (clean install, ruff clean, 15 tests passed), so v1 item 5 is done.
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
