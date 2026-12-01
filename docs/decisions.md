@@ -106,8 +106,15 @@ Source: [reading record](reading.md). v1 scope is unchanged.
 but not correct; False Executes are counted across all trials; failed API calls are left out of the scores and
 counted separately.
 
-**OPEN:** whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
-arXiv 2609.19630 is read; the baseline's definition; vague amounts; whether eval or CI comes first.
+**OPEN:** ~~whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
+arXiv 2609.19630 is read~~ (**closed 2026-12-01**, [decision](#2026-12-01-wrong-action-after-reading-arxiv-260919630));
+the baseline's definition; vague amounts; whether eval or CI comes first.
+
+## 2026-12-01 Wrong action, after reading arXiv 2609.19630
+
+**DECIDED (Arda, taking Claude's recommendation):** False Execute keeps the paper's meaning: accepted when the key says
+it should not be. An accepted proposal with the wrong zone or change, when the key says accepted, is a "wrong action"
+and is reported on its own line. Source: [reading record](reading.md).
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
