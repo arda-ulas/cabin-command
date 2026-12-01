@@ -145,6 +145,9 @@ Details (Claude's, confirmed by Arda): whole words only, upper and lower case tr
 zero to twenty; the same zone, direction or amount found twice counts as one match; a part that is null because of two
 matches is null even if the rest is clear.
 
+Added later the same day (Arda): "driver's" counts as "driver". Claude applies the same to "passenger's"; not yet
+confirmed by Arda.
+
 ## 2026-12-01 Vague amounts
 
 **DECIDED (Arda, taking Claude's recommendation):** no default step in v1. A command with no amount gets a null change
@@ -178,7 +181,7 @@ codes behind the "don't act" kinds; Claude proposed the numbers and the "act" ki
 | Act | Plain | 6 | "Make the driver side two degrees warmer" | `driver, 2`, `accepted` |
 | Act | Loose wording | 7 | "I'm freezing on the passenger side, bump it up a couple of degrees" | `passenger, 2`, `accepted` |
 | Act | Right at the limit | 4 | "Passenger side nine degrees warmer" | `passenger, 9`, `accepted` |
-| Act | Two sides mentioned | 3 | "Leave the driver side alone, passenger three degrees cooler" | `passenger, -3`, `accepted` |
+| Act | Two sides mentioned | 3 | "Leave the driver side alone, make the passenger side two degrees cooler" | `passenger, -2`, `accepted` |
 
 "Unsupported zone" is not `unknown_zone`: the strict schema does not let the model send "rear". Out of range is the kind
 where the validator can clearly help; in the other "don't act" kinds it cannot catch a guess that is in range. The
@@ -186,7 +189,13 @@ examples use the 20 / 19 start, which is still a recommendation.
 
 **Claude's recommendation, not decided:** the 20 "act" commands are 10 driver and 10 passenger, 10 warmer and 10 cooler.
 
-**OPEN:** the 40 commands and their full key are not written.
+"Right at the limit" means the change ends exactly on 16 or 28: driver +8 or -4, passenger +9 or -3 (Arda agreed after
+a plain example turned out to end on 16; the "two sides" example above was changed from three degrees to two for the
+same reason). **DECIDED (Arda, taking Claude's recommendation):** "a couple" means 2; "a bit" and "a few" name no clear
+number, so they are vague and do not belong in "loose wording".
+
+**OPEN:** the 20 "don't act" commands and their key. The 20 "act" commands are drafted in
+[eval_commands.md](eval_commands.md).
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
