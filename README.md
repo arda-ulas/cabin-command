@@ -66,7 +66,8 @@ refusals, with and without the validator, plus consistency across repeated runs.
 
 - Two zones and whole degrees only; the cabin is simulated as two numbers.
 - Changes only ("two degrees warmer"), not absolute targets ("set to 22").
-- Vague amounts ("make it warmer") are not handled yet.
+- Vague amounts ("make it warmer") get no default step: the model should send a null change, and then nothing
+  changes. The validator can't catch an amount the model guesses.
 - No confirmation step, driver authentication or vehicle-state rules (for example, driving vs. parked).
 - Not a safety-certified system; it demonstrates a pattern, not a product.
 

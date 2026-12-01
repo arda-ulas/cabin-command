@@ -107,12 +107,14 @@ fractional change) are added as new rows, each with one reason and one test.
   returns a result; it never changes the state it was given. Applying an accepted result to the cabin is a later, separate
   step. The result's temperatures are what the validator expects, not a confirmed cabin state.
 - DECIDED (Arda, 2026-11-15): priority for this iteration is the validator. The simulation stays minimal (two numbers).
-- OPEN: vague amounts ("make it warmer", no number). Not one of the three cases; may be a later case with a default step.
+- ~~OPEN: vague amounts ("make it warmer", no number). Not one of the three cases; may be a later case with a default step.~~
+  **Closed 2026-12-01**: no default step in v1. [Decision](docs/decisions.md#2026-12-01-vague-amounts).
 - DECIDED (Arda, 2026-11-18): a zone the cabin does not have (a typo or "rear") is rejected with reason
   `unknown_zone`; nothing changes. Typos are not guessed or corrected. (Was OPEN.)
 - DECIDED (Arda, 2026-11-18): a proposal with no `"change"` key is rejected with reason `missing_change`; nothing
   changes. The check comes after the zone checks (Claude's recommendation, Arda's choice). Whether a vague amount
-  should instead get a default step stays OPEN above.
+  should instead get a default step ~~stays OPEN above~~ (**closed 2026-12-01**: no default step in v1,
+  [decision](docs/decisions.md#2026-12-01-vague-amounts)).
 - DECIDED (Arda, 2026-11-18): a zero change is accepted with reason `ok`; it is inside the range and harmless, so
   the cabin is unchanged.
 

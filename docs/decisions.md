@@ -68,7 +68,8 @@ v1 is done when:
 7. A one-page write-up.
 
 Unchanged: stop at v1; no more controls, no voice, no deployment. Python-only (closes the language-split item).
-Still OPEN: provider and model, budget cap, the deterministic baseline's definition, vague amounts.
+Still OPEN: provider and model, budget cap, the deterministic baseline's definition, ~~vague amounts~~
+(**closed 2026-12-01**, [decision](#2026-12-01-vague-amounts)).
 
 Sources read 2026-11-18 (Claude-summarised): [Anthropic strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use)
 (schema conformance, not value checks); [OWASP LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
@@ -108,7 +109,8 @@ counted separately.
 
 **OPEN:** ~~whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
 arXiv 2609.19630 is read~~ (**closed 2026-12-01**, [decision](#2026-12-01-wrong-action-after-reading-arxiv-260919630));
-~~the baseline's definition~~ (**closed 2026-12-01**, [decision](#2026-12-01-baseline-for-the-eval)); vague amounts;
+~~the baseline's definition~~ (**closed 2026-12-01**, [decision](#2026-12-01-baseline-for-the-eval)); ~~vague amounts~~
+(**closed 2026-12-01**, [decision](#2026-12-01-vague-amounts));
 ~~whether eval or CI comes first~~ (**closed 2026-12-01**,
 [decision](#2026-12-01-ci)).
 
@@ -142,6 +144,20 @@ the word list: Claude's recommendations.)
 Details (Claude's, confirmed by Arda): whole words only, upper and lower case treated the same; number words from
 zero to twenty; the same zone, direction or amount found twice counts as one match; a part that is null because of two
 matches is null even if the rest is clear.
+
+## 2026-12-01 Vague amounts
+
+**DECIDED (Arda, taking Claude's recommendation):** no default step in v1. A command with no amount gets a null change
+in the answer key. The v1 spec and the code are unchanged.
+- "Make the passenger side warmer": `passenger`, null change, `rejected`, `missing_change`. A guessed amount that is
+  carried out is a False Execute.
+- "Make it warmer": null zone, null change, `clarify`, `missing_zone`, because the zone check runs first.
+
+Reason (Claude's, accepted by Arda): it matches the rear rule (a guessed part is not treated as asked for), case 10 and
+the baseline.
+
+Known limits: a missing amount gets a rejection, not a question. The tool description does not tell the model when to
+send null, and the validator cannot catch a guessed amount. The eval will measure how often that happens.
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
