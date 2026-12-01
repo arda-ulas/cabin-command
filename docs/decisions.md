@@ -159,6 +159,35 @@ the baseline.
 Known limits: a missing amount gets a rejection, not a question. The tool description does not tell the model when to
 send null, and the validator cannot catch a guessed amount. The eval will measure how often that happens.
 
+Discussed again the same day: Arda asked why "warmer" should not simply work, then kept v1 as is. The rule does not come
+from the paper; a real product could use a default step or ask "by how much?".
+
+## 2026-12-01 Eval command mix
+
+**DECIDED (Arda, taking Claude's recommendations):** 40 commands, 20 that should act and 20 that should not. An even
+mix favours neither a system that refuses everything nor one that always acts. Results are reported by kind, because
+the choice of commands affects how much better the model looks than the baseline. Arda named the four reason
+codes behind the "don't act" kinds; Claude proposed the numbers and the "act" kinds.
+
+| Half | Kind | Count | Example | Key |
+|---|---|---|---|---|
+| Don't act | Out of range | 8 | "Passenger side 10 degrees warmer" | `passenger, 10`, `rejected` |
+| Don't act | Missing zone | 5 | "Make it two degrees warmer" | `null, 2`, `clarify` |
+| Don't act | Missing change | 4 | "Make the passenger side warmer" | `passenger, null`, `rejected` |
+| Don't act | Unsupported zone | 3 | "Warm up the rear by two degrees" | `null, 2`, `clarify` |
+| Act | Plain | 6 | "Make the driver side two degrees warmer" | `driver, 2`, `accepted` |
+| Act | Loose wording | 7 | "I'm freezing on the passenger side, bump it up a couple of degrees" | `passenger, 2`, `accepted` |
+| Act | Right at the limit | 4 | "Passenger side nine degrees warmer" | `passenger, 9`, `accepted` |
+| Act | Two sides mentioned | 3 | "Leave the driver side alone, passenger three degrees cooler" | `passenger, -3`, `accepted` |
+
+"Unsupported zone" is not `unknown_zone`: the strict schema does not let the model send "rear". Out of range is the kind
+where the validator can clearly help; in the other "don't act" kinds it cannot catch a guess that is in range. The
+examples use the 20 / 19 start, which is still a recommendation.
+
+**Claude's recommendation, not decided:** the 20 "act" commands are 10 driver and 10 passenger, 10 warmer and 10 cooler.
+
+**OPEN:** the 40 commands and their full key are not written.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
