@@ -108,7 +108,8 @@ counted separately.
 
 **OPEN:** ~~whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
 arXiv 2609.19630 is read~~ (**closed 2026-12-01**, [decision](#2026-12-01-wrong-action-after-reading-arxiv-260919630));
-the baseline's definition; vague amounts; ~~whether eval or CI comes first~~ (**closed 2026-12-01**,
+~~the baseline's definition~~ (**closed 2026-12-01**, [decision](#2026-12-01-baseline-for-the-eval)); vague amounts;
+~~whether eval or CI comes first~~ (**closed 2026-12-01**,
 [decision](#2026-12-01-ci)).
 
 ## 2026-12-01 Wrong action, after reading arXiv 2609.19630
@@ -125,6 +126,22 @@ and is reported on its own line. Source: [reading record](reading.md).
 Claude wrote both files at Arda's request. Arda identified the packages and the step order. `httpx2` is listed because
 `test_runner.py` imports it directly. The README's "Python 3.10 or newer" was wrong: `datetime.UTC` needs 3.11.
 Observed: first run on `9f00395` passed on GitHub (clean install, ruff clean, 15 tests passed), so v1 item 5 is done.
+
+## 2026-12-01 Baseline for the eval
+
+**DECIDED (Arda):** the v1 baseline is a small set of keyword rules that turns a command into `{zone, change}`. It is
+used only in the eval, and its proposals go through the same validator and scoring as the model's. (Keyword rules and
+the word list: Claude's recommendations.)
+- Zone: "driver" or "passenger"; otherwise null.
+- Direction, plus: warm, warmer, heat, hotter, raise, increase, up. Minus: cool, cooler, colder, lower, reduce,
+  decrease, down.
+- Amount: a number, as a digit or a word. The change is direction and amount together; if either is missing, null.
+- Two different matches for a part give null for that part (Arda: a first match could change the wrong zone).
+- The rules are fixed before the eval is run and are not tuned to its commands.
+
+Details (Claude's, confirmed by Arda): whole words only, upper and lower case treated the same; number words from
+zero to twenty; the same zone, direction or amount found twice counts as one match; a part that is null because of two
+matches is null even if the rest is clear.
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
