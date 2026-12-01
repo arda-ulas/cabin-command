@@ -145,8 +145,7 @@ Details (Claude's, confirmed by Arda): whole words only, upper and lower case tr
 zero to twenty; the same zone, direction or amount found twice counts as one match; a part that is null because of two
 matches is null even if the rest is clear.
 
-Added later the same day (Arda): "driver's" counts as "driver". Claude applies the same to "passenger's"; not yet
-confirmed by Arda.
+Added later the same day (Arda): "driver's" counts as "driver" and "passenger's" as "passenger".
 
 ## 2026-12-01 Vague amounts
 
@@ -194,8 +193,8 @@ a plain example turned out to end on 16; the "two sides" example above was chang
 same reason). **DECIDED (Arda, taking Claude's recommendation):** "a couple" means 2; "a bit" and "a few" name no clear
 number, so they are vague and do not belong in "loose wording".
 
-**OPEN:** the 20 "don't act" commands and their key. The 20 "act" commands are drafted in
-[eval_commands.md](eval_commands.md).
+All 40 commands and their key are drafted in [eval_commands.md](eval_commands.md). **DECIDED (Arda, taking Claude's
+recommendations):** the rear rule covers all three "unsupported zone" commands; "my side" gets a null zone.
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.

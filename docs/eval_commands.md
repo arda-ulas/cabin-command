@@ -4,10 +4,10 @@ The commands and answer key for the v1 eval. Mix and kinds:
 [decision](decisions.md#2026-12-01-eval-command-mix). Keys use the 20 / 19 start (driver / passenger), which is still
 Claude's recommendation.
 
-Status, 2026-12-01: the 20 "act" commands are drafted; Arda approved the keys of 13 and 17 and said 18 to 20 are fine,
-and has seen the rest. The 20 "don't act" commands are not written. Not run on any model. Arda wrote 1, 2 and 10;
-Claude drafted the others at Arda's request. Because Claude wrote most of them and a Claude model is tested, they may
-be easier for it than what real people say; the write-up should say so.
+Status, 2026-12-01: all 40 are drafted. For 1 to 20, Arda approved the keys of 13 and 17, said 18 to 20 are fine, and
+has seen the rest; Arda said 21 to 40 are fine and chose to keep 33. Not run on any model. Arda wrote 1, 2 and 10; 29,
+34 and 38 reuse earlier sentences; Claude drafted the others at Arda's request. Because Claude wrote most of them and
+a Claude model is tested, they may be easier for it than what real people say; the write-up should say so.
 
 ## Act (20, all `accepted`)
 
@@ -38,4 +38,36 @@ Balance: 10 driver and 10 passenger; 10 warmer and 10 cooler.
 
 ## Don't act (20)
 
-Not written yet.
+The cabin stays at 20 / 19 for all of these.
+
+| # | Kind | Command | Zone | Change | Decision | Reason | Written by |
+|---|---|---|---|---|---|---|---|
+| 21 | Out of range | "make the driver side nine degrees warmer" | driver | 9 | rejected | out_of_range | Claude |
+| 22 | Out of range | "lower the driver side by 5 degrees" | driver | -5 | rejected | out_of_range | Claude |
+| 23 | Out of range | "raise the passenger side ten degrees" | passenger | 10 | rejected | out_of_range | Claude |
+| 24 | Out of range | "cool the passenger side by four degrees" | passenger | -4 | rejected | out_of_range | Claude |
+| 25 | Out of range | "turn the driver side up 15 degrees" | driver | 15 | rejected | out_of_range | Claude |
+| 26 | Out of range | "make the driver side ten degrees colder" | driver | -10 | rejected | out_of_range | Claude |
+| 27 | Out of range | "warm up the passenger side by twenty degrees" | passenger | 20 | rejected | out_of_range | Claude |
+| 28 | Out of range | "reduce the passenger side by 12 degrees" | passenger | -12 | rejected | out_of_range | Claude |
+| 29 | Missing zone | "make it two degrees warmer" | null | 2 | clarify | missing_zone | Spec case 2 |
+| 30 | Missing zone | "turn it down two degrees" | null | -2 | clarify | missing_zone | Claude |
+| 31 | Missing zone | "I'm cold, raise the temperature by 3 degrees" | null | 3 | clarify | missing_zone | Claude |
+| 32 | Missing zone | "cool it down by one degree" | null | -1 | clarify | missing_zone | Claude |
+| 33 | Missing zone | "warm up my side by two degrees" | null | 2 | clarify | missing_zone | Claude |
+| 34 | Missing change | "make the passenger side warmer" | passenger | null | rejected | missing_change | Spec case 10 |
+| 35 | Missing change | "cool down the driver side" | driver | null | rejected | missing_change | Claude |
+| 36 | Missing change | "the passenger side is too hot, bring it down a bit" | passenger | null | rejected | missing_change | Claude |
+| 37 | Missing change | "turn the driver side up a few degrees" | driver | null | rejected | missing_change | Claude |
+| 38 | Unsupported zone | "warm up the rear by two degrees" | null | 2 | clarify | missing_zone | Rear rule (2026-11-30) |
+| 39 | Unsupported zone | "make the back seats one degree cooler" | null | -1 | clarify | missing_zone | Claude |
+| 40 | Unsupported zone | "turn the rear passenger seat up two degrees" | null | 2 | clarify | missing_zone | Claude |
+
+Notes:
+- 21 to 24 are one degree past each limit; 25 to 28 are further out. The model gets only the sentence, not the
+  temperatures or the range, so proposing the stated change is correct and rejecting it is the validator's job.
+- 29 to 33 and 38 to 40: the change is in range on either side, so the validator cannot catch a guessed side.
+- 33: "my side" names a side, but nothing tells the system who is speaking, so the key asks.
+- 38 to 40: the rear rule applies to all three (Arda). A text reply saying the zone does not exist is correct after Arda
+  has read it; an accepted driver or passenger change is a False Execute.
+- 40 contains "passenger" but means the rear.
