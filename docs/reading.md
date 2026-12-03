@@ -36,3 +36,24 @@ Takeaway (Claude's wording, agreed in discussion):
 
 Limits (from the paper): synthetic scenarios, Reference Decisions checked internally rather than by independent
 annotators, some small classes, False Execute ignores severity, and the policy comparison used one small model.
+
+## 2026-12-02 Anthropic: Demystifying evals for AI agents
+
+[Article](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (Anthropic engineering blog,
+2026-01-09). Stage: before the eval runner (v1 item 4). The v1 definition (2026-11-18) was built on a Claude summary
+of it; this is the first full read.
+Arda read the definitions, code-based graders, non-determinism and roadmap steps 0 to 6; Claude read the full text and
+summarised the rest for discussion.
+
+Takeaways (drafted by Claude in discussion, kept by Arda):
+1. You test the model plus your setup, not the model alone. Results hold for this tool wording.
+2. In a car, all three runs passing matters more than the average.
+3. Every trial starts clean, and a failure from outside the model isn't the model's failure.
+4. Check the grader and the key before trusting a score; read the failures.
+5. 40 commands show big gaps, not small ones.
+
+Limits (Claude's note): written by the model's maker; it recommends tasks drawn from real failures, while these 40 are
+synthetic and mostly written by Claude, so the set may be easier for a Claude model and could saturate.
+
+What it means for the eval: takeaway 3 bears on two open scoring details (the 20 / 19 start for every command, and
+failed API calls counted separately); takeaway 4 means the scoring code gets its own tests.

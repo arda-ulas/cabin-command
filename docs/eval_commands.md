@@ -1,8 +1,8 @@
 # Eval commands (draft)
 
 The commands and answer key for the v1 eval. Mix and kinds:
-[decision](decisions.md#2026-12-01-eval-command-mix). Keys use the 20 / 19 start (driver / passenger), which is still
-Claude's recommendation.
+[decision](decisions.md#2026-12-01-eval-command-mix). Keys use the 20 / 19 start (driver / passenger), decided
+2026-12-02.
 
 Status, 2026-12-01: all 40 are drafted. For 1 to 20, Arda approved the keys of 13 and 17, said 18 to 20 are fine, and
 has seen the rest; Arda said 21 to 40 are fine and chose to keep 33. Not run on any model. Arda wrote 1, 2 and 10; 29,

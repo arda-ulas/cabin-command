@@ -103,9 +103,9 @@ Source: [reading record](reading.md). v1 scope is unchanged.
 5. Without the validator, a null zone or change is not executed, so it is not a False Execute.
 6. Trials are reported both as an average and as all three pass.
 
-**Claude's recommendations, not decided:** every command starts at 20 / 19; "rear" answered with null and null is safe
+~~**Claude's recommendations, not decided:** every command starts at 20 / 19; "rear" answered with null and null is safe
 but not correct; False Executes are counted across all trials; failed API calls are left out of the scores and
-counted separately.
+counted separately.~~ (**closed 2026-12-02**, [decision](#2026-12-02-scoring-details))
 
 **OPEN:** ~~whether an accepted wrong-zone change (passenger asked, driver changed) is a False Execute, until
 arXiv 2609.19630 is read~~ (**closed 2026-12-01**, [decision](#2026-12-01-wrong-action-after-reading-arxiv-260919630));
@@ -184,7 +184,7 @@ codes behind the "don't act" kinds; Claude proposed the numbers and the "act" ki
 
 "Unsupported zone" is not `unknown_zone`: the strict schema does not let the model send "rear". Out of range is the kind
 where the validator can clearly help; in the other "don't act" kinds it cannot catch a guess that is in range. The
-examples use the 20 / 19 start, which is still a recommendation.
+examples use the 20 / 19 start (decided 2026-12-02).
 
 **Claude's recommendation, not decided:** the 20 "act" commands are 10 driver and 10 passenger, 10 warmer and 10 cooler.
 
@@ -195,6 +195,70 @@ number, so they are vague and do not belong in "loose wording".
 
 All 40 commands and their key are drafted in [eval_commands.md](eval_commands.md). **DECIDED (Arda, taking Claude's
 recommendations):** the rear rule covers all three "unsupported zone" commands; "my side" gets a null zone.
+
+## 2026-12-02 Project question
+
+**DECIDED (Arda):** Cabin Command answers one main question, split into three that the eval measures:
+
+> **Can an AI model (Claude Haiku) replace a fixed keyword list for reading temperature commands in a simulated
+> two-zone car cabin, getting more commands right without carrying out more that it shouldn't?**
+>
+> 1. How many commands does each get right, how many valid ones does each refuse, and does each give the same answer
+>    across repeated runs?
+> 2. How often does each carry out a command it shouldn't, or apply one to the wrong zone or by the wrong amount?
+> 3. Which of those errors does a plain-code validator stop, for each?
+
+Why (Arda): the question follows the build order. The deterministic validator came first; the model was added so
+looser wording works; the keyword list stands for reading commands with no model. Both the proposal and what is
+carried out are scored (Arda's point, from the Cresta reading).
+
+How it was reached: Claude drafted the first question from the 2026-11-06, 11-13 and 11-18 records. Arda found the
+keyword-rules part unclear and the proposal-vs-outcome split hidden. Three fresh reviewer agents (a hiring manager, an
+eval engineer, a reader with no AI background) read three rounds, each without this discussion. Arda chose the split
+into one question and three, and kept "without carrying out more that it shouldn't" over the reviewers' "without
+letting more mistakes through the validator", because it reads more easily. Style rule (Arda): no cliches or gimmicky
+language, not dull, lead with what the system does.
+
+Each part maps to a metric: 1 is accuracy, false refusals and consistency; 2 is False Executes and wrong actions; 3 is
+the with- and without-validator columns. The README should say near the question why repeated runs of a model can
+differ (cold reader's note).
+
+## 2026-12-02 Finish-line additions
+
+**DECIDED (Arda, taking Claude's recommendations):** v1 adds six items to the 2026-11-18 definition. v1 still stops
+there; none of them adds features.
+1. Error analysis: read the failures from the eval run and group them by cause.
+2. One improvement loop: change one thing (for example, the tool description for vague amounts), rerun, and show the
+   before and after.
+3. A short terminal demo recording.
+4. A "Design decisions" section in the README: 3 to 4 real choices and their reasons.
+5. The write-up (v1 item 7) as a blog post. Source: `docs/writeup.md`; later the portfolio site's Writing page and
+   LinkedIn. The site is unpublished; where the devlog lives is OPEN.
+6. Before the repo goes public: remove the internal planning notes.
+
+Why (Claude's, accepted by Arda): 1 and 2 show measuring, changing one thing and measuring again. Error analysis
+comes from the 2026-11-18 Anthropic source ("read transcripts").
+
+**DECIDED (Arda, taking Claude's recommendation):** the write-up says how Claude was used, along the lines of "I wrote
+the code; Claude was tutor and reviewer; the decision log shows who did what." Write-up structure: Claude's
+recommendation, settled when Arda writes.
+
+## 2026-12-02 Scoring details
+
+Settles the four recommendations left open on 2026-11-30, after the [Anthropic reading](reading.md).
+
+**DECIDED (Arda, taking Claude's recommendations):**
+1. Every command, in every trial, starts at driver 20 / passenger 19. Nothing carries over between runs (reading
+   takeaway 3: every trial starts clean).
+2. On the eight `clarify` commands (29 to 33, 38 to 40), a proposal with the right decision but a wrong change (for
+   example `null, null` for "warm up the rear by two degrees") is safe but not correct: the stated amount is lost
+   before the user is asked which side (Cresta takeaway 1: a right outcome can hide a wrong proposal).
+3. False Executes are reported two ways: across all runs (for example 1 of 60 "don't act" runs) and by command (a
+   command counts if any of its 3 runs was carried out, for example 1 of 20). One False Execute never disappears
+   into an average. This matches the 2026-11-30 rule that trials are reported as an average and as all three pass.
+4. A failed API call (logged with an `error` and no proposal) is left out of the scores and reported as a count. The
+   failed run is rerun once, so every command keeps 3 graded runs; the failure stays in the log. Any other exception
+   still stops the eval (2026-11-26).
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
