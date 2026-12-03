@@ -337,3 +337,24 @@ Settles the four recommendations left open on 2026-11-30, after the [Anthropic r
   (commit d0f2628). `logs/` gitignored. Live run `live-1`: case 1 accepted, 455 tokens in / 75 out, $0.000083,
   about 3.6 s; the Test A fake (457 / 75) matched. Observed: `python -m pytest -q`, 15 passed. Resume: the eval
   set (consider a "rear seats" case), then CI.
+- 2026-12-03: keyword baseline built (spec: [2026-12-01](#2026-12-01-baseline-for-the-eval)).
+  `keyword_proposal(command)` in `baseline.py`, written test-first; the tests in `test_baseline.py` use Arda's own
+  sentences, not the 40 eval commands. 11 tests: plus with a number word, minus with a digit, no zone, no amount, both
+  zones, "driver's", capitals and whole words ("upset" is not "up"), opposite directions, two different amounts, the
+  same amount twice, punctuation. Red first where the rule was new (tests 1, 5, 6, 8, two amounts, punctuation). Test
+  2 caught a bug in the both-zones fix (`"passenger" and "driver" in words`). Who wrote what: Arda wrote tests 1 to
+  6, the zone block (including both zones and the `'s` replace), the plus and minus word lists, the direction flags
+  loop and the punctuation clean-up loop. At Arda's request Claude wrote `NUMBER_WORDS`, the first amount loop,
+  `direction = None`, the "either part missing -> `None`" check, the two blanks in the direction decision, the
+  two-different-amounts rule (`amount_conflict`) and tests 7, 8, the two amount tests and the punctuation test.
+  **DECIDED (Arda, taking Claude's recommendation):** punctuation `. , ! ? ; :` is stripped from both ends of each
+  word, so "two." counts as "two"; chosen on principle ("whole words"), without checking the 40 commands. **Added
+  by Claude to match the spec:** two different amounts give `None`; the spec's rule covers every part, but the agreed
+  test list had no amount case. Observed: `python -m pytest -q`, 26 passed; ruff clean. Resume: the eval
+  script (40 commands x 3, both readers).
+  **For the write-up (Arda's point, Claude's wording):** the method section should list the baseline's rules in full
+  (zone words, the 7 plus and 7 minus words, number words zero to twenty plus digits, whole words, two different
+  matches -> `None`) so readers can rebuild it. Limitations should say the baseline is one reasonable keyword list,
+  not the best possible one: a bigger list ("a couple", "freezing", handling "don't") would likely score better, so
+  the model-vs-baseline gap depends partly on how the baseline was built. Number words stop at twenty, so "twenty-five"
+  reads as no amount. The defence: the list was fixed on 2026-12-01, before the eval ran, and not tuned to its commands.
