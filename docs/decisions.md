@@ -358,3 +358,17 @@ Settles the four recommendations left open on 2026-11-30, after the [Anthropic r
   not the best possible one: a bigger list ("a couple", "freezing", handling "don't") would likely score better, so
   the model-vs-baseline gap depends partly on how the baseline was built. Number words stop at twenty, so "twenty-five"
   reads as no amount. The defence: the list was fixed on 2026-12-01, before the eval ran, and not tuned to its commands.
+- 2026-12-03: eval pieces 1 and 2 (answer key, baseline run). Claude wrote these at Arda's request, step by step,
+  with Arda choosing the shape. `eval_set.py` holds `START_STATE` and the 40 `CASES` (id, kind, command, zone, change,
+  decision, reason), generated from the table in `eval_commands.md` rather than retyped. `test_eval_set.py` runs each
+  key proposal through `validate()` and checks the key's decision and reason (shown to fail on a bad row, in memory).
+  **DECIDED (Arda, taking Claude's recommendation):** baseline results use the same 20-field JSON Lines record as the
+  model, in `logs/`, with `model` `"keyword-baseline"` and the reply-only fields null, so the scorer reads one format.
+  `run_baseline()` in `runner.py` writes that record; `run_eval(reader, run_id, log_dir)` in `run_eval.py` runs all
+  40 cases x 3 trials through either reader, each from a fresh copy of the start state. First real run
+  `baseline-1` (120 records, all three trials identical). Informal look at trial 1, before any scorer: act 12 of 20
+  right (plain and at-the-limit 10 of 10, loose wording 2 of 7, two sides 0 of 3), all misses safe (rejected or
+  clarify); don't act 19 of 20, with one False Execute: case 40 "turn the rear passenger seat up two degrees" was
+  accepted as passenger +2. The validator rejected all 8 out-of-range proposals (21 to 28). The baseline stays
+  frozen; case 40 is a result, not a bug. Observed: `python -m pytest -q`, 29 passed; ruff clean.
+  OPEN: whether `logs/baseline-1.jsonl` is the committed sample log (2026-11-19). Resume: the scorer.

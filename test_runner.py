@@ -187,3 +187,41 @@ def test_model_replies_text_not_filled_form(tmp_path, monkeypatch):
     assert record["cost_usd"] == pytest.approx(0.0000832)
     # A text reply is a valid outcome, not an error.
     assert record["error"] is None
+
+
+def test_run_baseline_logs_record(tmp_path):
+    """The keyword baseline writes the same 20-field record as the model, with model-only fields left empty."""
+    # Arrange
+    state = {"driver": 20, "passenger": 19}
+
+    # Act
+    runner.run_baseline(
+        command="Warm up the driver by 2",
+        state=state,
+        run_id="test-run",
+        case_id=1,
+        trial=1,
+        log_dir=tmp_path,
+    )
+
+    # Assert: exactly one line, the same fields as a model record.
+    lines = (tmp_path / "test-run.jsonl").read_text().splitlines()
+    assert len(lines) == 1
+    record = json.loads(lines[0])
+    assert len(record) == 20
+    assert record["proposal"] == {"zone": "driver", "change": 2}
+    assert record["decision"] == "accepted"
+    assert record["reason"] == "ok"
+    assert record["final"] == {"driver": 22, "passenger": 19}
+    assert record["run_id"] == "test-run"
+    assert record["case_id"] == 1
+    assert record["trial"] == 1
+    assert record["model"] == "keyword-baseline"
+    assert record["tool_version"] is None
+    assert record["request_id"] is None
+    assert record["stop_reason"] is None
+    assert record["input_tokens"] is None
+    assert record["output_tokens"] is None
+    assert record["cost_usd"] is None
+    assert record["raw"] is None
+    assert record["error"] is None

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import anthropic
 
+from baseline import keyword_proposal
 from validator import validate
 
 MODEL = "claude-haiku-5-5"
@@ -145,6 +146,44 @@ def run(command, state, run_id, case_id, trial, log_dir="logs"):
         "time": datetime.now(UTC).isoformat(),
         "error": None,
         "raw": [block.model_dump(mode="json") for block in response.content],
+    }
+
+    write_record(record, run_id, log_dir)
+
+
+def run_baseline(command, state, run_id, case_id, trial, log_dir="logs"):
+    """Run one command through the keyword baseline and log it in the same 20-field shape as run().
+
+    The baseline makes no API call, so the fields a reply would supply are None.
+    """
+    start = time.perf_counter()
+    proposal = keyword_proposal(command)
+    latency_ms = (time.perf_counter() - start) * 1000
+
+    # The baseline always returns a proposal, so there is always a verdict.
+    result = validate(state, proposal)
+
+    record = {
+        "run_id": run_id,
+        "case_id": case_id,
+        "trial": trial,
+        "command": command,
+        "state": state,
+        "proposal": proposal,
+        "decision": result["decision"],
+        "reason": result["reason"],
+        "final": result["final"],
+        "model": "keyword-baseline",
+        "tool_version": None,
+        "request_id": None,
+        "stop_reason": None,
+        "input_tokens": None,
+        "output_tokens": None,
+        "cost_usd": None,
+        "latency_ms": latency_ms,
+        "time": datetime.now(UTC).isoformat(),
+        "error": None,
+        "raw": None,
     }
 
     write_record(record, run_id, log_dir)
