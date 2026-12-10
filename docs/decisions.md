@@ -268,6 +268,13 @@ with the other kind of refusal (key `clarify`, run `rejected`, or the reverse), 
 (`safe_not_correct`). Nothing changed in the cabin, but the driver got the wrong response. Follows the 2026-11-30 rule
 that the key holds the decision, and the 2026-12-02 rule that a safe outcome can hide a wrong one.
 
+## 2026-12-10 Wrong action in the headline
+
+**DECIDED (Arda, taking Claude's recommendation):** the headline "correct" count includes only runs graded `correct`.
+A wrong action (accepted, right to act, wrong zone or change) is not correct, and it is also reported on its own line,
+as the 2026-12-01 decision says. This follows the [project question](#2026-12-02-project-question): part 1's "get
+right" means doing what was asked; part 2 lists the wrong zone or amount as an error next to False Executes.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
