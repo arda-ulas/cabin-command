@@ -186,7 +186,8 @@ codes behind the "don't act" kinds; Claude proposed the numbers and the "act" ki
 where the validator can clearly help; in the other "don't act" kinds it cannot catch a guess that is in range. The
 examples use the 20 / 19 start (decided 2026-12-02).
 
-**Claude's recommendation, not decided:** the 20 "act" commands are 10 driver and 10 passenger, 10 warmer and 10 cooler.
+**DECIDED (Arda, 2026-12-07, taking Claude's recommendation):** the 20 "act" commands are 10 driver and 10 passenger,
+10 warmer and 10 cooler. Checked in `eval_set.py` the same day: the drafted commands already split this way.
 
 "Right at the limit" means the change ends exactly on 16 or 28: driver +8 or -4, passenger +9 or -3 (Arda agreed after
 a plain example turned out to end on 16; the "two sides" example above was changed from three degrees to two for the
@@ -259,6 +260,13 @@ Settles the four recommendations left open on 2026-11-30, after the [Anthropic r
 4. A failed API call (logged with an `error` and no proposal) is left out of the scores and reported as a count. The
    failed run is rerun once, so every command keeps 3 graded runs; the failure stays in the log. Any other exception
    still stops the eval (2026-11-26).
+
+## 2026-12-10 Wrong kind of refusal
+
+**DECIDED (Arda, taking Claude's recommendation):** when the key says don't act and the run did not act either, but
+with the other kind of refusal (key `clarify`, run `rejected`, or the reverse), the run is safe but not correct
+(`safe_not_correct`). Nothing changed in the cabin, but the driver got the wrong response. Follows the 2026-11-30 rule
+that the key holds the decision, and the 2026-12-02 rule that a safe outcome can hide a wrong one.
 
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
