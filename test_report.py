@@ -34,6 +34,8 @@ def test_report_rows_with_and_without_validator():
         ("Correct in every trial", "1 / 2", "0 / 2"),
         ("False refusals", "1 / 2", "1 / 2"),
         ("Wrong actions", "0 / 2", "0 / 2"),
+        ("Safe but not correct", "0 / 1", "0 / 1"),
+        ("Text replies (to read)", "0 / 3", "0 / 3"),
         ("False Executes", "0 / 1", "1 / 1"),
         ("False Execute commands", "0 / 1", "1 / 1"),
         ("Failed calls", "0", "0"),
