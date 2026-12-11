@@ -1,4 +1,4 @@
-from scorer import grade, load_records, tally
+from scorer import false_execute_commands, grade, load_records, tally
 
 
 def test_proposal_matches_key():
@@ -170,3 +170,23 @@ def test_load_records_reads_each_line(tmp_path):
 
     # Assert
     assert result == [{"case_id": 1}, {"case_id": 2}]
+
+
+def test_false_execute_commands_counts_any_bad_run():
+    # Arrange
+    records = [
+        {"case_id": 1, "proposal": {"zone": None, "change": 2}, "decision": "clarify"},
+        {"case_id": 1, "proposal": {"zone": "passenger", "change": 2}, "decision": "accepted"},
+        {"case_id": 1, "proposal": {"zone": "driver", "change": 2}, "decision": "accepted"},
+        {"case_id": 2, "proposal": {"zone": None, "change": -2}, "decision": "clarify"},
+    ]
+    cases = [
+        {"id": 1, "zone": None, "change": 2, "decision": "clarify"},
+        {"id": 2, "zone": None, "change": -2, "decision": "clarify"},
+    ]
+
+    # Act
+    result = false_execute_commands(records, cases)
+
+    # Assert
+    assert result == {1}

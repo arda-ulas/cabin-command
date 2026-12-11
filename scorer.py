@@ -37,3 +37,14 @@ def tally(records, cases):
 def load_records(path):
     lines = Path(path).read_text().splitlines()
     return [json.loads(line) for line in lines]
+
+
+def false_execute_commands(records, cases):
+    bad = set()
+    for record in records:
+        for case in cases:
+            if case["id"] == record["case_id"]:
+                label = grade(record, case)
+                if label == "false_execute":
+                    bad.add(record["case_id"])
+    return bad
