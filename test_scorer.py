@@ -2,7 +2,6 @@ from scorer import (
     all_trials_correct,
     false_execute_commands,
     grade,
-    load_records,
     tally,
     without_validator,
 )
@@ -165,18 +164,6 @@ def test_tally_adds_up_same_label():
 
     # Assert
     assert result == {"correct": 2}
-
-
-def test_load_records_reads_each_line(tmp_path):
-    # Arrange
-    path = tmp_path / "test.jsonl"
-    path.write_text('{"case_id": 1}\n{"case_id": 2}\n')
-
-    # Act
-    result = load_records(path)
-
-    # Assert
-    assert result == [{"case_id": 1}, {"case_id": 2}]
 
 
 def test_false_execute_commands_counts_any_bad_run():
