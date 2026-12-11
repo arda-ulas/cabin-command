@@ -275,6 +275,15 @@ A wrong action (accepted, right to act, wrong zone or change) is not correct, an
 as the 2026-12-01 decision says. This follows the [project question](#2026-12-02-project-question): part 1's "get
 right" means doing what was asked; part 2 lists the wrong zone or amount as an error next to False Executes.
 
+## 2026-12-11 Haiku text replies read
+
+**DECIDED (Arda, in chat):** all 9 text replies in `logs/haiku-1.jsonl` (commands 38 to 40, three trials each) are
+correct. Each says there is no rear zone, carries nothing out, and offers the stated amount for a front zone. Follows
+the 2026-11-30 rule that a text reply is correct only after Arda has read it. Two replies (39 trial 1, 40 trial 3)
+also mention the car's own rear climate controls, which the simulated cabin does not have; Arda accepted them anyway.
+`report.py` still lists them under "Text replies (to read)", so Haiku's correct runs are 96 + 9 = 105 of 120, and
+commands correct in every trial are 32 + 3 = 35 of 40.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
