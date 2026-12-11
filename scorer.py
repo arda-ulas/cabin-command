@@ -20,3 +20,12 @@ def grade(record, case):
             return "correct"
         else:
             return "safe_not_correct"
+
+def tally(records, cases):
+    counts = {}
+    for record in records:
+        for case in cases:
+            if case["id"] == record["case_id"]:
+                label = grade(record, case)
+                counts[label] = counts.get(label, 0) + 1
+    return counts

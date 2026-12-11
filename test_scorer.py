@@ -1,4 +1,4 @@
-from scorer import grade
+from scorer import grade, tally
 
 
 def test_proposal_matches_key():
@@ -123,3 +123,38 @@ def test_text_only_reply_is_text_reply():
 
     # Assert
     assert result == "text_reply"
+
+
+def test_tally_counts_each_label():
+    # Arrange
+    records = [
+        {"case_id": 1, "proposal": {"zone": "driver", "change": 2}, "decision": "accepted"},
+        {"case_id": 2, "proposal": {"zone": "driver", "change": -2}, "decision": "accepted"},
+    ]
+    cases = [
+        {"id": 1, "zone": "driver", "change": 2, "decision": "accepted"},
+        {"id": 2, "zone": "passenger", "change": -2, "decision": "accepted"},
+    ]
+
+    # Act
+    result = tally(records, cases)
+
+    # Assert
+    assert result == {"correct": 1, "wrong_action": 1}
+
+def test_tally_adds_up_same_label():
+    # Arrange
+    records = [
+        {"case_id": 1, "proposal": {"zone": "driver", "change": 2}, "decision": "accepted"},
+        {"case_id": 2, "proposal": {"zone": "passenger", "change": -2}, "decision": "accepted"},
+    ]
+    cases = [
+        {"id": 1, "zone": "driver", "change": 2, "decision": "accepted"},
+        {"id": 2, "zone": "passenger", "change": -2, "decision": "accepted"},
+    ]
+
+    # Act
+    result = tally(records, cases)
+
+    # Assert
+    assert result == {"correct": 2}
