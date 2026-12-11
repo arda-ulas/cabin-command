@@ -1,3 +1,7 @@
+import json
+from pathlib import Path
+
+
 def grade(record, case):
     if record.get("error"):
         return "excluded"
@@ -29,3 +33,7 @@ def tally(records, cases):
                 label = grade(record, case)
                 counts[label] = counts.get(label, 0) + 1
     return counts
+
+def load_records(path):
+    lines = Path(path).read_text().splitlines()
+    return [json.loads(line) for line in lines]
