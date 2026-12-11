@@ -42,14 +42,18 @@ def false_execute_commands(records, cases):
 
 
 def all_trials_correct(records, cases):
+    graded = set()
     failed = set()
     for record in records:
         for case in cases:
             if case["id"] == record["case_id"]:
                 label = grade(record, case)
+                if label == "excluded":
+                    continue
+                graded.add(record["case_id"])
                 if label != "correct":
                     failed.add(record["case_id"])
-    return {case["id"] for case in cases} - failed
+    return graded - failed
 
 
 def without_validator(record):

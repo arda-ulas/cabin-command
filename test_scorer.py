@@ -258,3 +258,22 @@ def test_without_validator_leaves_original_record_unchanged():
 
     # Assert
     assert record["decision"] == "rejected"
+
+
+def test_all_trials_correct_skips_failed_calls():
+    # Arrange
+    records = [
+        {"case_id": 1, "proposal": None, "decision": None, "error": "APIConnectionError: Connection error."},
+        {"case_id": 1, "proposal": {"zone": "driver", "change": 2}, "decision": "accepted"},
+        {"case_id": 2, "proposal": None, "decision": None, "error": "APIConnectionError: Connection error."},
+    ]
+    cases = [
+        {"id": 1, "zone": "driver", "change": 2, "decision": "accepted"},
+        {"id": 2, "zone": "driver", "change": 2, "decision": "accepted"},
+    ]
+
+    # Act
+    result = all_trials_correct(records, cases)
+
+    # Assert
+    assert result == {1}
