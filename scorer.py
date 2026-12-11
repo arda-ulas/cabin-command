@@ -59,3 +59,11 @@ def all_trials_correct(records, cases):
                 if label != "correct":
                     failed.add(record["case_id"])
     return {case["id"] for case in cases} - failed
+
+
+def without_validator(record):
+    result = dict(record)
+    proposal = record.get("proposal")
+    if proposal and proposal["zone"] is not None and proposal["change"] is not None:
+        result["decision"] = "accepted"
+    return result

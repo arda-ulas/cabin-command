@@ -4,6 +4,7 @@ from scorer import (
     grade,
     load_records,
     tally,
+    without_validator,
 )
 
 
@@ -215,3 +216,58 @@ def test_all_trials_correct_needs_every_run_correct():
 
     # Assert
     assert result == {1}
+
+
+def test_without_validator_carries_out_rejected_proposal():
+    # Arrange
+    record = {"proposal": {"zone": "driver", "change": 15}, "decision": "rejected"}
+
+    # Act
+    result = without_validator(record)
+
+    # Assert
+    assert result == {"proposal": {"zone": "driver", "change": 15}, "decision": "accepted"}
+
+
+def test_without_validator_keeps_missing_zone_as_refusal():
+    # Arrange
+    record = {"proposal": {"zone": None, "change": 2}, "decision": "clarify"}
+
+    # Act
+    result = without_validator(record)
+
+    # Assert
+    assert result == {"proposal": {"zone": None, "change": 2}, "decision": "clarify"}
+
+
+def test_without_validator_keeps_missing_change_as_refusal():
+    # Arrange
+    record = {"proposal": {"zone": "driver", "change": None}, "decision": "rejected"}
+
+    # Act
+    result = without_validator(record)
+
+    # Assert
+    assert result == {"proposal": {"zone": "driver", "change": None}, "decision": "rejected"}
+
+
+def test_without_validator_keeps_run_with_no_proposal():
+    # Arrange
+    record = {"proposal": None, "decision": None, "error": None}
+
+    # Act
+    result = without_validator(record)
+
+    # Assert
+    assert result == {"proposal": None, "decision": None, "error": None}
+
+
+def test_without_validator_leaves_original_record_unchanged():
+    # Arrange
+    record = {"proposal": {"zone": "driver", "change": 15}, "decision": "rejected"}
+
+    # Act
+    without_validator(record)
+
+    # Assert
+    assert record["decision"] == "rejected"
