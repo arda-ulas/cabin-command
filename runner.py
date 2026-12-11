@@ -110,7 +110,7 @@ def run(command, state, run_id, case_id, trial, log_dir="logs"):
             "raw": None,
         }
         write_record(record, run_id, log_dir)
-        return
+        return record
 
     latency_ms = (time.perf_counter() - start) * 1000
     proposal = extract_proposal(response)
@@ -149,6 +149,7 @@ def run(command, state, run_id, case_id, trial, log_dir="logs"):
     }
 
     write_record(record, run_id, log_dir)
+    return record
 
 
 def run_baseline(command, state, run_id, case_id, trial, log_dir="logs"):
@@ -187,3 +188,4 @@ def run_baseline(command, state, run_id, case_id, trial, log_dir="logs"):
     }
 
     write_record(record, run_id, log_dir)
+    return record

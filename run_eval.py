@@ -12,4 +12,7 @@ def run_eval(reader, run_id, log_dir="logs"):
     """
     for case in CASES:
         for trial in range(1, TRIALS + 1):
-            reader(case["command"], START_STATE.copy(), run_id, case["id"], trial, log_dir)
+            record = reader(case["command"], START_STATE.copy(), run_id, case["id"], trial, log_dir)
+            if record["error"]:
+                # A failed call is run again once; the failure stays in the log (decided 2026-12-02).
+                reader(case["command"], START_STATE.copy(), run_id, case["id"], trial, log_dir)

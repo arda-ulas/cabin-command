@@ -18,3 +18,41 @@ def test_run_eval_baseline_logs_every_case_three_times(tmp_path):
     pairs = {(r["case_id"], r["trial"]) for r in records}
     assert pairs == {(case_id, trial) for case_id in range(1, 41) for trial in (1, 2, 3)}
     assert all(r["state"] == {"driver": 20, "passenger": 19} for r in records)
+
+
+def test_run_eval_retries_a_failed_call_once(tmp_path):
+    """A failed call is run again once; every other run happens once."""
+    # Arrange
+    calls = []
+
+    def flaky_reader(command, state, run_id, case_id, trial, log_dir):
+        calls.append((case_id, trial))
+        if calls == [(1, 1)]:
+            return {"error": "APIConnectionError: Connection error."}
+        return {"error": None}
+
+    # Act
+    run_eval(flaky_reader, "test-run", log_dir=tmp_path)
+
+    # Assert
+    assert calls.count((1, 1)) == 2
+    assert len(calls) == 121
+
+
+def test_run_eval_does_not_retry_twice(tmp_path):
+    """If the retry fails too, the eval moves on instead of trying again."""
+    # Arrange
+    calls = []
+
+    def broken_reader(command, state, run_id, case_id, trial, log_dir):
+        calls.append((case_id, trial))
+        if (case_id, trial) == (1, 1):
+            return {"error": "APIConnectionError: Connection error."}
+        return {"error": None}
+
+    # Act
+    run_eval(broken_reader, "test-run", log_dir=tmp_path)
+
+    # Assert
+    assert calls.count((1, 1)) == 2
+    assert len(calls) == 121
