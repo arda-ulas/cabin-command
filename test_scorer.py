@@ -1,4 +1,10 @@
-from scorer import false_execute_commands, grade, load_records, tally
+from scorer import (
+    all_trials_correct,
+    false_execute_commands,
+    grade,
+    load_records,
+    tally,
+)
 
 
 def test_proposal_matches_key():
@@ -187,6 +193,25 @@ def test_false_execute_commands_counts_any_bad_run():
 
     # Act
     result = false_execute_commands(records, cases)
+
+    # Assert
+    assert result == {1}
+
+def test_all_trials_correct_needs_every_run_correct():
+    # Arrange
+    records = [
+        {"case_id": 1, "proposal": {"zone": "driver", "change": 2}, "decision": "accepted"},
+        {"case_id": 1, "proposal": {"zone": "driver", "change": 2}, "decision": "accepted"},
+        {"case_id": 2, "proposal": {"zone": "passenger", "change": -2}, "decision": "accepted"},
+        {"case_id": 2, "proposal": {"zone": "driver", "change": -2}, "decision": "accepted"},
+    ]
+    cases = [
+        {"id": 1, "zone": "driver", "change": 2, "decision": "accepted"},
+        {"id": 2, "zone": "passenger", "change": -2, "decision": "accepted"},
+    ]
+
+    # Act
+    result = all_trials_correct(records, cases)
 
     # Assert
     assert result == {1}
