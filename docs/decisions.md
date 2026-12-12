@@ -292,6 +292,45 @@ no descriptions (nothing says `change` is relative, that positive means warmer, 
 not yet tested, is that this gap drives Haiku's five vague-amount False Executes (commands 33 to 37). The loop changes
 the descriptions, reruns the eval, and compares those commands.
 
+**Corrected later the same day:** only commands 34 to 37 are vague amounts. Command 33 ("warm up my side by two
+degrees") states the amount; its key is a null zone, and Haiku sent `driver, +2`. So the five False Executes are four
+guessed amounts and one guessed zone. See [the review entry below](#2026-12-12-v1-review-and-what-it-changed).
+
+## 2026-12-12 v1 review and what it changed
+
+Three fresh reviewer agents (a hiring manager, an eval engineer, a Python engineer) read the repo and the results,
+each told why the project exists. Claude checked their main claims against `logs/haiku-1.jsonl`. Arda went through
+the findings one at a time.
+
+Findings (checked in the log):
+1. **The validator stopped none of Haiku's own mistakes.** Without it, Haiku has 39 False Executes; 24 come from
+   commands 21 to 28, where Haiku proposed exactly the out-of-range change asked for and the range check rejected it.
+   The other 15 (commands 33 to 37) are misreadings that land in range, so the validator accepted them. The validator
+   checks whether an action is allowed, not whether it was asked for. The keyword baseline shows the same pattern: its
+   3 False Executes are command 40, in range.
+2. **Two kinds of misreading.** Haiku leaves the zone empty when no side is named (29 to 32, correct) but never leaves
+   the amount empty (34 to 37 guessed +1, -2, -2, +3). On "my side" (33) it guessed the driver.
+3. **Every Haiku trial was identical** for all 40 commands, so the 15 False Executes are 5 commands failing every time.
+4. **Haiku was given no rules:** no system prompt and no field descriptions. The v1 result measures Haiku with almost
+   no guidance.
+5. **The README contradicted the results** ("Not started", "Pending").
+
+**DECIDED (Arda, in chat):**
+- "My side" stays a null zone (the 2026-12-01 rule). Changing the key to `driver` after seeing the results would
+  weaken the eval.
+- False Executes lead with the per-command figure (5 of 20 for Haiku, 1 of 20 for the baseline), with the per-run
+  figure next to it. The 2026-12-02 rule to report both is unchanged.
+- The improvement loop (v2) changes only the tool and field descriptions: no system prompt, same model, same 40
+  commands, 3 trials. The descriptions must cover both gaps: send a null `change` when no number is said, and a null
+  `zone` when the side is not named as driver or passenger.
+- The README is updated with the v1 results now, before v2, so the v1 story is fixed before v2 is seen.
+
+Reviewer suggestions not yet decided: write the v2 descriptions from the rules, not from commands 33 to 37; test v1
+and v2 on 6 to 10 new commands outside the eval to check for overfitting; success means fewer than 5 of 20 False
+Execute commands, false refusals still 0 of 60, and no command correct in every trial getting worse. A light code
+tidy (one record helper in `runner.py`, a case lookup in `scorer.py`, docstrings) and no move to `src/` or `tests/`
+folders. Leave `logs/haiku-1.jsonl` untouched and log v2 as `TOOL_VERSION = "v2"` under a new run id.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).

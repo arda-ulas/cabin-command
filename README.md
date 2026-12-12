@@ -43,7 +43,8 @@ Two layers, each holding without trusting the other:
 | Validator and unit tests | Done: 10 cases, each traced to the [spec](requests.md) |
 | Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 5 unit tests |
 | Logging of every model call | Done: `run()` writes one JSON Lines record per call to `logs/`, tested for a tool call, a failed call and a text-only reply; one live run (2026-11-26) |
-| Evaluation (30 to 50 commands, model vs. baseline, with and without the validator) | Not started |
+| Evaluation (40 commands, 3 trials each, model vs. keyword baseline, with and without the validator) | Done for v1 (2026-12-11); results below |
+| Improvement loop (better tool descriptions, rerun, compare) | Next |
 | CI | Done: ruff and pytest on every push, Python 3.14 ([workflow](.github/workflows/ci.yml)) |
 
 ## Run the tests
@@ -57,17 +58,69 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-## Results
+## Rerun the eval
 
-Pending. The evaluation will report accuracy, False Executes (actions carried out that should not have been) and false
-refusals, with and without the validator, plus consistency across repeated runs.
+Needs an Anthropic API key in a gitignored `.env` file (`ANTHROPIC_API_KEY=...`). One Haiku run is 120 calls and cost
+about $0.01.
+
+```bash
+set -a; source .env; set +a
+python -c "from run_eval import run_eval; from runner import run; run_eval(run, 'haiku-2')"
+python -c "from run_eval import run_eval; from runner import run_baseline; run_eval(run_baseline, 'baseline-2')"
+python report.py logs/haiku-2.jsonl
+```
+
+Text replies (the model answers in words instead of calling the tool) are listed by the report and graded by reading
+them.
+
+## Results (v1)
+
+The question: can an AI model (Claude Haiku) replace a fixed keyword list for reading temperature commands, getting
+more commands right without carrying out more that it shouldn't?
+
+40 commands, 20 that should act and 20 that should not, 3 trials each, every trial from driver 20 / passenger 19
+([commands and key](docs/eval_commands.md)). With the validator:
+
+| | Keyword list | Haiku |
+|---|---|---|
+| Correct runs | 93 / 120 | 105 / 120 (96 + 9 text replies, read and graded correct) |
+| Commands correct in every trial | 31 / 40 | 35 / 40 |
+| False refusals (valid command not carried out) | 24 / 60 | 0 / 60 |
+| Wrong actions (wrong zone or amount) | 0 / 60 | 0 / 60 |
+| False Execute commands (carried out when it should not have been) | 1 / 20 | 5 / 20 |
+| False Executes, by run | 3 / 60 | 15 / 60 |
+
+**Answer for v1: not yet.** Haiku gets more right: it carried out every valid command, including loose wording such
+as "I'm freezing on the passenger side, bump it up a couple of degrees", which the keyword list refused. But it also
+carried out more commands it shouldn't have: 5 of 20 against 1 of 20.
+
+**Where Haiku goes wrong:** when something is missing, it fills the gap instead of leaving it empty. For "make the
+passenger side warmer" (no amount) it sent `passenger, +1`; for "warm up my side by two degrees" it picked the driver.
+It never left an amount empty (commands 34 to 37), though it did leave the zone empty when no side was named (29 to
+32). All three trials gave the same answer for every command, so these are fixed habits, not noise.
+
+**What the validator does:** without it, Haiku's False Executes rise from 15 to 39 of 60 and the keyword list's from 3
+to 27. That difference is commands 21 to 28, where the driver asked for an unsafe temperature, both readers proposed it
+exactly, and the range check rejected it. The validator stopped none of Haiku's misreadings, because they landed in
+range. It checks whether an action is allowed, not whether it was asked for.
+
+**Setup:** Haiku got the tool schema and a one-line description, with no system prompt and no field descriptions, so
+nothing told it when to send null. The next step changes only those descriptions and reruns the same eval
+([decision](docs/decisions.md#2026-12-12-v1-review-and-what-it-changed)).
+
+Cost and speed: $0.012 for all 120 Haiku calls; median 1.4 s per call, slowest 3.2 s.
 
 ## Limitations
 
 - Two zones and whole degrees only; the cabin is simulated as two numbers.
 - Changes only ("two degrees warmer"), not absolute targets ("set to 22").
 - Vague amounts ("make it warmer") get no default step: the model should send a null change, and then nothing
-  changes. The validator can't catch an amount the model guesses.
+  changes. The validator can't catch an amount the model guesses, and in v1 Haiku guessed every time. A real car
+  would ask "by how much?" instead of refusing.
+- A small eval: 40 commands, one model, one prompt. Claude drafted most of the commands, and a Claude model is
+  tested, so they may be easier for it than what real people say.
+- The keyword list is one reasonable list fixed before the eval ran, not the best possible one; a bigger list would
+  likely refuse less.
 - No confirmation step, driver authentication or vehicle-state rules (for example, driving vs. parked).
 - Not a safety-certified system; it demonstrates a pattern, not a product.
 
