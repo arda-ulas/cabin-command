@@ -104,6 +104,11 @@ to 27. That difference is commands 21 to 28, where the driver asked for an unsaf
 exactly, and the range check rejected it. The validator stopped none of Haiku's misreadings, because they landed in
 range. It checks whether an action is allowed, not whether it was asked for.
 
+**What went wrong** ([full error analysis](docs/error_analysis.md)): every failing run was read and grouped by cause.
+The keyword list failed on wording it didn't know ("drop it by two", "a couple of degrees") or when both sides were
+named, and refused, which is safe. Haiku failed only when something was missing, and acted. None of the actions either
+reader carried out wrongly were stopped by the validator, because all of them were in range.
+
 **Setup:** Haiku got the tool schema and a one-line description, with no system prompt and no field descriptions, so
 nothing told it when to send null. The next step changes only those descriptions and reruns the same eval
 ([decision](docs/decisions.md#2026-12-12-v1-review-and-what-it-changed)).

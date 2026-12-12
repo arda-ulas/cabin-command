@@ -57,3 +57,18 @@ synthetic and mostly written by Claude, so the set may be easier for a Claude mo
 
 What it means for the eval: takeaway 3 bears on two open scoring details (the 20 / 19 start for every command, and
 failed API calls counted separately); takeaway 4 means the scoring code gets its own tests.
+
+## 2026-12-12 Husain and Shankar: error analysis FAQ
+
+[Article](https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html)
+(Hamel Husain and Shreya Shankar, evals FAQ). Stage: error analysis (v1 finish-line item 1).
+Arda read it and discussed it with Claude, who worked from a web-fetch agent's report of the full text.
+
+Takeaways (Arda's words, lightly tidied):
+1. Error analysis is the most important activity in evals: it shows which evals to write and which gaps to fill.
+2. It is about finding failure modes, the opposite of the happy path.
+3. Open coding is like journaling: a note on each failure before grouping.
+
+Limits (Claude's note): it is written for live products with real user traces and a loop that runs until no new
+failures appear. Cabin Command has 40 synthetic commands with identical trials, so the method was used once: a note
+per failing command, then causes counted ([error analysis](error_analysis.md)).
