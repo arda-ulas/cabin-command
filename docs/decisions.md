@@ -367,6 +367,14 @@ checked for API keys: none). Every README number can then be rebuilt with `repor
 test call) stays out, since it backs no result. Public content: commands, model replies including text replies,
 tokens, cost, timings and Anthropic request ids.
 
+## 2026-12-12 Demo
+
+**DECIDED (Arda, in chat):** the demo (finish-line item 3) is `demo.py` running four commands live through Haiku v2
+and the validator (loose wording accepted, out of range rejected, missing amount left empty, rear zone explained),
+with its output pasted in the README and a GIF (`docs/demo.gif`) recorded with VHS from `demo.tape`. Arda approved
+installing VHS (and ttyd, which it needs) with Homebrew. The GIF and the pasted text come from the same run; text
+replies vary between runs.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).

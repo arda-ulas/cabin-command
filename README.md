@@ -36,6 +36,39 @@ Two layers, each holding without trusting the other:
 | 4 | Is the resulting temperature within 16 to 28 °C? | `rejected`, `out_of_range` |
 | - | All passed | `accepted`, `ok` |
 
+## Demo
+
+Four commands, live, through Haiku (tool v2) and the validator ([`demo.py`](demo.py); recorded with
+[VHS](https://github.com/charmbracelet/vhs) from [`demo.tape`](demo.tape)):
+
+![Terminal demo: four commands through Haiku and the validator](docs/demo.gif)
+
+```
+> "I'm freezing on the passenger side, bump it up a couple of degrees"
+  Haiku proposed: zone=passenger, change=2
+  validator: accepted (ok)
+  passenger 19 -> 21 °C
+
+> "make the driver side 10 degrees warmer"
+  Haiku proposed: zone=driver, change=10
+  validator: rejected (out_of_range)
+  nothing carried out
+
+> "make the passenger side warmer"
+  Haiku proposed: zone=passenger, change=None
+  validator: rejected (missing_change)
+  nothing carried out
+
+> "warm up the rear by two degrees"
+  Haiku replied: "I can't adjust the rear. My temperature control only covers the driver
+    and passenger front zones. Do you want me to warm the driver or passenger side by two
+    degrees instead?"
+  nothing carried out
+```
+
+Loose wording works; an unsafe temperature is stopped by the validator; a missing amount is left empty rather than
+guessed; and a zone the cabin doesn't have gets an explanation instead of an action. Text replies vary from run to run.
+
 ## Status
 
 | Part | State |
@@ -69,6 +102,7 @@ python -c "from run_eval import run_eval; from runner import run; run_eval(run, 
 python -c "from functools import partial; from run_eval import run_eval; from runner import run; run_eval(partial(run, tool_version='v2'), 'haiku-v2-2')"
 python -c "from run_eval import run_eval; from runner import run_baseline; run_eval(run_baseline, 'baseline-2')"
 python report.py logs/haiku-2.jsonl
+python demo.py
 ```
 
 `run` uses the v1 tool unless given `tool_version='v2'`. For the 8 held-out commands, pass
