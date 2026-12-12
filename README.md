@@ -159,6 +159,29 @@ the descriptions were written after seeing v1's failures.
 
 v2 cost $0.014 for 120 calls (input grew from about 450 to 620 tokens per call); median 1.5 s per call.
 
+## Design decisions
+
+**1. The model proposes; plain code decides.** Haiku only fills in `{zone, change}`. A validator written in plain
+Python decides whether to act, and it only reports; it never changes the cabin itself. It keeps every check, even
+those the strict schema already makes impossible (an unknown zone, a missing field), so it holds if the schema or the
+caller changes. The cost: it can only judge whether an action is allowed, not whether it was asked for.
+([decision](docs/decisions.md#2026-11-18-v1-definition-amended))
+
+**2. Anything not said stays empty.** A command with no amount or no clear side gets `null` for that part, and the
+validator turns that into "don't act". There is no default step for "warmer". A guessed amount that gets carried out
+counts as a False Execute, even if it's harmless, because the car did something the driver didn't say. A real product
+might ask "by how much?" instead; v1 stops at not acting. ([decision](docs/decisions.md#2026-12-01-vague-amounts))
+
+**3. Score what was proposed, not just what happened.** A run that acts is correct only if its zone and amount match
+the key, and a "which side?" answer must keep the amount the driver stated; a safe refusal that lost it still counts
+against the reader. False Executes are reported per command as well as per run, so one bad command can't disappear
+into an average. The keyword baseline was fixed before the eval and never tuned to it.
+([decision](docs/decisions.md#2026-12-02-scoring-details))
+
+**4. Improve by changing one thing.** The improvement loop changed only the tool descriptions, and a test checks that
+nothing else differs. The success test was written down before the run, and 8 new commands checked that the fix
+wasn't fitted to the 5 that failed. ([decision](docs/decisions.md#2026-12-12-improvement-loop-result))
+
 ## Limitations
 
 - Two zones and whole degrees only; the cabin is simulated as two numbers.
