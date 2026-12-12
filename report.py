@@ -2,7 +2,7 @@ import json
 import sys
 from pathlib import Path
 
-from eval_set import CASES
+from eval_set import CASES, HELD_OUT_CASES
 from scorer import all_trials_correct, false_execute_commands, tally, without_validator
 
 ROW_NAMES = [
@@ -57,4 +57,6 @@ def markdown_table(rows):
 
 
 if __name__ == "__main__":
-    print(markdown_table(report_rows(load_records(sys.argv[1]), CASES)))
+    # python report.py <log> [held-out]: the second argument scores against the 8 held-out cases instead.
+    cases = HELD_OUT_CASES if sys.argv[2:] == ["held-out"] else CASES
+    print(markdown_table(report_rows(load_records(sys.argv[1]), cases)))

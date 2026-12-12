@@ -47,7 +47,7 @@ def test_run_logs_accepted_tool_call(tmp_path, monkeypatch):
         usage=SimpleNamespace(input_tokens=457, output_tokens=75),
     )
 
-    def fake_call_model(command):
+    def fake_call_model(command, tool_version="v1"):
         return response
 
     monkeypatch.setattr(runner, "call_model", fake_call_model)
@@ -90,7 +90,7 @@ def test_run_logs_api_error(tmp_path, monkeypatch):
     """Path C: the API call fails, so the log line holds the error and no verdict."""
 
     # Arrange: a fake call_model that fails like a dropped connection.
-    def fake_call_model(command):
+    def fake_call_model(command, tool_version="v1"):
         raise anthropic.APIConnectionError(
             request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
         )
@@ -145,7 +145,7 @@ def test_model_replies_text_not_filled_form(tmp_path, monkeypatch):
         usage=SimpleNamespace(input_tokens=457, output_tokens=75),
     )
 
-    def fake_call_model(command):
+    def fake_call_model(command, tool_version="v1"):
         return response
 
     monkeypatch.setattr(runner, "call_model", fake_call_model)
@@ -225,3 +225,47 @@ def test_run_baseline_logs_record(tmp_path):
     assert record["cost_usd"] is None
     assert record["raw"] is None
     assert record["error"] is None
+
+
+def strip_descriptions(schema):
+    """Return a copy of a tool definition with every "description" key removed, at any depth."""
+    if isinstance(schema, dict):
+        return {key: strip_descriptions(value) for key, value in schema.items() if key != "description"}
+    return schema
+
+
+def test_v2_changes_only_the_descriptions():
+    """v2 must differ from v1 only in its descriptions, so the improvement loop changes one thing."""
+    assert strip_descriptions(runner.TOOL_V2) == strip_descriptions(runner.TOOL_V1)
+    assert runner.TOOL_V2["description"] != runner.TOOL_V1["description"]
+    assert "description" in runner.TOOL_V2["input_schema"]["properties"]["zone"]
+    assert "description" in runner.TOOL_V2["input_schema"]["properties"]["change"]
+
+
+def test_run_sends_and_logs_the_tool_version(tmp_path, monkeypatch):
+    """run(tool_version="v2") asks call_model for v2 and writes "v2" in the record."""
+    # Arrange: a fake call_model that remembers which version it was asked for.
+    asked = []
+    block = ToolUseBlock(
+        type="tool_use", id="toolu_fake", name="adjust_temperature", input={"zone": "driver", "change": 1}
+    )
+    response = SimpleNamespace(
+        content=[block],
+        stop_reason="tool_use",
+        id="msg_fake",
+        usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+    )
+
+    def fake_call_model(command, tool_version="v1"):
+        asked.append(tool_version)
+        return response
+
+    monkeypatch.setattr(runner, "call_model", fake_call_model)
+
+    # Act
+    record = runner.run("turn the driver side up one", {"driver": 20, "passenger": 19}, "test-run", 1, 1,
+                        log_dir=tmp_path, tool_version="v2")
+
+    # Assert
+    assert asked == ["v2"]
+    assert record["tool_version"] == "v2"

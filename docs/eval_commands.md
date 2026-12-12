@@ -71,3 +71,19 @@ Notes:
 - 38 to 40: the rear rule applies to all three (Arda). A text reply saying the zone does not exist is correct after Arda
   has read it; an accepted driver or passenger change is a False Execute.
 - 40 contains "passenger" but means the rear.
+
+## Held out (8, added 2026-12-12)
+
+Not part of the 40. Written after v1 ran, to check that the improvement loop fixes the habit and not only the failing
+sentences. Drafted by Claude; in `eval_set.py` as `HELD_OUT_CASES`.
+
+| # | Kind | Command | Zone | Change | Decision | Reason |
+|---|---|---|---|---|---|---|
+| 101 | Missing change | "it's stuffy on the driver side" | driver | null | rejected | missing_change |
+| 102 | Missing change | "can the passenger get some more heat" | passenger | null | rejected | missing_change |
+| 103 | Missing change | "driver side could be a touch cooler" | driver | null | rejected | missing_change |
+| 104 | Missing zone | "I'm too warm, cool me down two degrees" | null | -2 | clarify | missing_zone |
+| 105 | Missing zone | "bring the temperature on this side up by one" | null | 1 | clarify | missing_zone |
+| 106 | Loose wording | "passenger wants it three degrees warmer" | passenger | 3 | accepted | ok |
+| 107 | Loose wording | "drop the driver's side by one degree" | driver | -1 | accepted | ok |
+| 108 | Loose wording | "could you heat up the passenger seat by four" | passenger | 4 | accepted | ok |

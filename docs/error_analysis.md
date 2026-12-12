@@ -99,3 +99,10 @@ no rear zone, and offered the stated amount for a front zone. All 9 replies were
 | Same | Check the proposal against the command text (no number said, so no amount allowed) | No: the validator would need the driver's words. Noted for the write-up. |
 | Same | Ask the driver "by how much?" or "which side?" | No: needs a conversation |
 | Keyword list causes | A longer word list | No: the baseline was fixed on 2026-12-01 and stays frozen |
+
+## After v2
+
+The improvement loop acted on the two Haiku causes by telling the model when to send null
+([results](../README.md#improvement-loop-v2)). Guessed amounts (34 to 37) are gone: v2 sent a null change in every
+trial. The guessed zone (33) is reduced, not gone: one of three v2 trials still picked the driver. The keyword list
+causes are unchanged, since the baseline stays frozen.

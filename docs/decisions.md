@@ -331,6 +331,33 @@ Execute commands, false refusals still 0 of 60, and no command correct in every 
 tidy (one record helper in `runner.py`, a case lookup in `scorer.py`, docstrings) and no move to `src/` or `tests/`
 folders. Leave `logs/haiku-1.jsonl` untouched and log v2 as `TOOL_VERSION = "v2"` under a new run id.
 
+## 2026-12-12 Improvement loop result
+
+**DECIDED (Arda, in chat, before the run):**
+- Success means all three: fewer than 5 of 20 False Execute commands; false refusals still 0 of 60; none of the 35
+  commands correct in every trial gets worse.
+- 8 held-out commands (101 to 108, `HELD_OUT_CASES` in `eval_set.py`), drafted by Claude and used as drafted: 3
+  missing an amount, 2 with an unclear side, 3 that should act. They run on v1 and v2 to check that v2 fixes the habit,
+  not the five failing sentences.
+- The v2 descriptions (`TOOL_V2` in `runner.py`) are written from the rules, as drafted by Claude. Kept without a
+  "number words like 'a couple' count" line, which would copy eval wording; the risk was new refusals on 11 and 17.
+
+Runs (2026-12-12): `haiku-v2-1` (40 x 3), `heldout-v1-1` and `heldout-v2-1` (8 x 3 each), 168 calls, no failed
+calls. **DECIDED (Arda, in chat):** all 13 text replies are correct: 38 to 40 on v2 (same as v1), 33 trial 1 on v2
+("Do you mean the driver side or the passenger side?"), and 105 on held-out v1 ("Which side is 'this side'?").
+
+Result (with validator, text replies counted): v2 119 of 120 correct, 39 of 40 commands correct in every trial, 0 of
+60 false refusals, 1 of 20 False Execute commands (33, trial 3, `driver, +2`), against v1's 105, 35, 0 and 5. All
+three conditions hold: 34 to 37 sent a null change in every trial; 33 gave a text question, a null zone and one
+driver guess; 11 and 17 still acted; no other command changed. Held-out: v1 14 of 24 correct (11 + 3 text replies; 4 of
+5 False Execute commands), v2 24 of 24. Cost $0.014 for the v2 eval; input about 620 tokens per call, up from about
+450.
+
+What it means: the guessing came mostly from the setup, not the model. Telling Haiku the null rule removed it on both
+the eval and new wording. 33 ("my side") is the remaining weak spot, and v2's trials for it no longer agree. Against
+the project question, v2 Haiku gets more right than the keyword list (119 against 93) with no more False Execute
+commands (1 of 20 each), for this set.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).

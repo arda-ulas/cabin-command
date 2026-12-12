@@ -14,14 +14,14 @@ from baseline import keyword_proposal
 from validator import validate
 
 MODEL = "claude-haiku-5-5"
-TOOL_VERSION = "v1"
 INPUT_PRICE_PER_M = 0.10
 OUTPUT_PRICE_PER_M = 0.50
 
 
 # The tool the model may call. Its fields match the validator's proposal exactly.
 # strict: the API guarantees the arguments match this schema (shape and types, not sense).
-TOOL = {
+# v1: the tool used for the first eval run (haiku-1).
+TOOL_V1 = {
     "name": "adjust_temperature",
     "description": "Changes the temperature of one zone by whole degrees",
     "strict": True,
@@ -42,9 +42,47 @@ TOOL = {
     },
 }
 
+# v2: the improvement loop (decided 2026-12-12). Same schema; only the descriptions are new. They are written from
+# the spec's rules (send null for anything not said), not from the commands that failed in v1.
+TOOL_V2 = {
+    "name": "adjust_temperature",
+    "description": (
+        "Changes the temperature of one front zone of the car cabin by a number of whole degrees, relative to its "
+        "current setting. Call it for any request to make a zone warmer or cooler. Fill in only what the request "
+        "actually says: if it does not name the zone, or does not state how many degrees, send null for that "
+        "field instead of choosing one."
+    ),
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "zone": {
+                "description": (
+                    "The side to change: driver or passenger. Use null unless the request names one of these two sides."
+                ),
+                "anyOf": [
+                    {"type": "string", "enum": ["driver", "passenger"]},
+                    {"type": "null"},
+                ],
+            },
+            "change": {
+                "description": (
+                    "Whole degrees to change by, relative to the current temperature: positive is warmer, negative "
+                    "is cooler. Use null unless the request states how many degrees."
+                ),
+                "type": ["integer", "null"],
+            },
+        },
+        "required": ["zone", "change"],
+        "additionalProperties": False,
+    },
+}
 
-def call_model(command):
-    """Send one command to the model with TOOL and return its reply.
+TOOLS = {"v1": TOOL_V1, "v2": TOOL_V2}
+
+
+def call_model(command, tool_version="v1"):
+    """Send one command to the model with the tool of `tool_version` and return its reply.
 
     The SDK reads the API key from the ANTHROPIC_API_KEY environment variable.
     max_tokens covers the model's thinking plus its answer.
@@ -53,7 +91,7 @@ def call_model(command):
     return client.messages.create(
         model=MODEL,
         max_tokens=2048,
-        tools=[TOOL],
+        tools=[TOOLS[tool_version]],
         messages=[{"role": "user", "content": command}],
     )
 
@@ -78,11 +116,11 @@ def write_record(record, run_id, log_dir):
         f.write(json.dumps(record) + "\n")
 
 
-def run(command, state, run_id, case_id, trial, log_dir="logs"):
-    """Run one command end to end and append one log record (requests.md section 9)."""
+def run(command, state, run_id, case_id, trial, log_dir="logs", tool_version="v1"):
+    """Run one command end to end with the tool of `tool_version` and append one log record (requests.md section 9)."""
     start = time.perf_counter()
     try:
-        response = call_model(command)
+        response = call_model(command, tool_version)
     except anthropic.APIError as e:
         # The call failed (no connection, bad key, rate limit, server error):
         # log it with no verdict and return, so the eval loop can carry on.
@@ -98,7 +136,7 @@ def run(command, state, run_id, case_id, trial, log_dir="logs"):
             "reason": None,
             "final": None,
             "model": MODEL,
-            "tool_version": TOOL_VERSION,
+            "tool_version": tool_version,
             "request_id": None,
             "stop_reason": None,
             "input_tokens": None,
@@ -132,7 +170,7 @@ def run(command, state, run_id, case_id, trial, log_dir="logs"):
         "reason": result["reason"],
         "final": result["final"],
         "model": MODEL,
-        "tool_version": TOOL_VERSION,
+        "tool_version": tool_version,
         "request_id": response.id,
         "stop_reason": response.stop_reason,
         "input_tokens": response.usage.input_tokens,

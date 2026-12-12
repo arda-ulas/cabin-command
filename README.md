@@ -44,7 +44,7 @@ Two layers, each holding without trusting the other:
 | Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 5 unit tests |
 | Logging of every model call | Done: `run()` writes one JSON Lines record per call to `logs/`, tested for a tool call, a failed call and a text-only reply; one live run (2026-11-26) |
 | Evaluation (40 commands, 3 trials each, model vs. keyword baseline, with and without the validator) | Done for v1 (2026-12-11); results below |
-| Improvement loop (better tool descriptions, rerun, compare) | Next |
+| Improvement loop (better tool descriptions, rerun, compare) | Done (2026-12-12): v2 results below |
 | CI | Done: ruff and pytest on every push, Python 3.14 ([workflow](.github/workflows/ci.yml)) |
 
 ## Run the tests
@@ -66,9 +66,13 @@ about $0.01.
 ```bash
 set -a; source .env; set +a
 python -c "from run_eval import run_eval; from runner import run; run_eval(run, 'haiku-2')"
+python -c "from functools import partial; from run_eval import run_eval; from runner import run; run_eval(partial(run, tool_version='v2'), 'haiku-v2-2')"
 python -c "from run_eval import run_eval; from runner import run_baseline; run_eval(run_baseline, 'baseline-2')"
 python report.py logs/haiku-2.jsonl
 ```
+
+`run` uses the v1 tool unless given `tool_version='v2'`. For the 8 held-out commands, pass
+`cases=HELD_OUT_CASES` (from `eval_set`) to `run_eval` and run `python report.py <log> held-out`.
 
 Text replies (the model answers in words instead of calling the tool) are listed by the report and graded by reading
 them.
@@ -110,10 +114,45 @@ named, and refused, which is safe. Haiku failed only when something was missing,
 reader carried out wrongly were stopped by the validator, because all of them were in range.
 
 **Setup:** Haiku got the tool schema and a one-line description, with no system prompt and no field descriptions, so
-nothing told it when to send null. The next step changes only those descriptions and reruns the same eval
-([decision](docs/decisions.md#2026-12-12-v1-review-and-what-it-changed)).
+nothing told it when to send null. The improvement loop below changes only those descriptions.
 
 Cost and speed: $0.012 for all 120 Haiku calls; median 1.4 s per call, slowest 3.2 s.
+
+## Improvement loop (v2)
+
+One change: the tool and its two fields got descriptions saying what each means and to send null for anything the
+request doesn't say ([`TOOL_V2`](runner.py); a test checks that nothing else differs from v1). Same model, no system
+prompt, same 40 commands and 3 trials. The descriptions were written from the spec's rules, not from the failing
+commands, and the success test was fixed before the run: fewer than 5 of 20 False Execute commands, still no false
+refusals, and no command that was correct in every trial getting worse. All three held
+([decision](docs/decisions.md#2026-12-12-improvement-loop-result)).
+
+| With the validator | Keyword list | Haiku v1 | Haiku v2 |
+|---|---|---|---|
+| Correct runs | 93 / 120 | 105 / 120 | 119 / 120 |
+| Commands correct in every trial | 31 / 40 | 35 / 40 | 39 / 40 |
+| False refusals | 24 / 60 | 0 / 60 | 0 / 60 |
+| False Execute commands | 1 / 20 | 5 / 20 | 1 / 20 |
+| False Executes, by run | 3 / 60 | 15 / 60 | 1 / 60 |
+
+Haiku counts include text replies, read and graded correct (9 for v1, 10 for v2).
+
+- **Missing amounts (34 to 37):** v1 guessed every time; v2 sent null every time, so nothing changed.
+- **"My side" (33):** v1 picked the driver every time; v2 asked "which side?" once, sent a null zone once, and still
+  picked the driver once. Better, but no longer consistent.
+- **Nothing that worked broke:** "a couple of degrees" and "a degree" still act.
+
+**Held-out check.** Knowing which commands failed made it possible to write descriptions that fix those sentences
+rather than the habit. So 8 new commands, not in the eval, were run on both versions
+([`HELD_OUT_CASES`](eval_set.py)): v1 carried out 4 of the 5 it shouldn't have ("it's stuffy on the driver side"
+became -2); v2 got all 24 runs right.
+
+**Answer after v2: yes, for this set.** Haiku gets far more right than the keyword list (119 against 93 of 120, no
+false refusals against 24) and carries out no more that it shouldn't (1 of 20 commands each). The gain came from
+telling the model the rules, not from the validator. Limits: one model, 40 synthetic commands plus 8 held out, and
+the descriptions were written after seeing v1's failures.
+
+v2 cost $0.014 for 120 calls (input grew from about 450 to 620 tokens per call); median 1.5 s per call.
 
 ## Limitations
 

@@ -2,6 +2,7 @@
 
 import json
 
+from eval_set import HELD_OUT_CASES
 from run_eval import run_eval
 from runner import run_baseline
 
@@ -56,3 +57,14 @@ def test_run_eval_does_not_retry_twice(tmp_path):
     # Assert
     assert calls.count((1, 1)) == 2
     assert len(calls) == 121
+
+
+def test_run_eval_runs_the_cases_it_is_given(tmp_path):
+    """Passed the 8 held-out cases, run_eval writes 8 x 3 = 24 records for exactly those ids."""
+    # Act
+    run_eval(run_baseline, "test-run", log_dir=tmp_path, cases=HELD_OUT_CASES)
+
+    # Assert
+    records = [json.loads(line) for line in (tmp_path / "test-run.jsonl").read_text().splitlines()]
+    assert len(records) == 24
+    assert {r["case_id"] for r in records} == {case["id"] for case in HELD_OUT_CASES}
