@@ -284,6 +284,14 @@ also mention the car's own rear climate controls, which the simulated cabin does
 `report.py` still lists them under "Text replies (to read)", so Haiku's correct runs are 96 + 9 = 105 of 120, and
 commands correct in every trial are 32 + 3 = 35 of 40.
 
+## 2026-12-12 Improvement loop candidate: tool descriptions
+
+**DECIDED (Arda, in chat):** the v1 improvement loop will try better tool descriptions. Against Anthropic's tool-use
+guidance, `TOOL` in `runner.py` has a one-line description that does not say when to call it, and its two fields have
+no descriptions (nothing says `change` is relative, that positive means warmer, or when to send `null`). The guess,
+not yet tested, is that this gap drives Haiku's five vague-amount False Executes (commands 33 to 37). The loop changes
+the descriptions, reruns the eval, and compares those commands.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
