@@ -42,7 +42,7 @@ Two layers, each holding without trusting the other:
 |---|---|
 | Validator and unit tests | Done: 10 cases, each traced to the [spec](requests.md) |
 | Live model call | Done: one manual call with case 1 (2026-11-19); `runner.py`, 5 unit tests |
-| Logging of every model call | Done: `run()` writes one JSON Lines record per call to `logs/`, tested for a tool call, a failed call and a text-only reply; one live run (2026-11-26) |
+| Logging of every model call | Done: `run()` writes one JSON Lines record per call to `logs/`, tested for a tool call, a failed call and a text-only reply; the eval logs are committed in `results/` |
 | Evaluation (40 commands, 3 trials each, model vs. keyword baseline, with and without the validator) | Done for v1 (2026-12-11); results below |
 | Improvement loop (better tool descriptions, rerun, compare) | Done (2026-12-12): v2 results below |
 | CI | Done: ruff and pytest on every push, Python 3.14 ([workflow](.github/workflows/ci.yml)) |
@@ -76,6 +76,11 @@ python report.py logs/haiku-2.jsonl
 
 Text replies (the model answers in words instead of calling the tool) are listed by the report and graded by reading
 them.
+
+The logs behind every table below are committed in [`results/`](results/), one JSON line per run, so the numbers
+can be checked without an API key: `python report.py results/haiku-v2-1.jsonl` (add `held-out` for the two held-out
+logs). [`test_results.py`](test_results.py) checks in CI that they still give the reported figures. New runs go to
+the gitignored `logs/`.
 
 ## Results (v1)
 

@@ -157,9 +157,11 @@ the v1 definition in `docs/decisions.md` already requires; a second review and a
 - DECIDED (Arda): when there is no proposal (a text-only reply or a failed call), `decision`, `reason` and `final`
   are null; `stop_reason` (text-only reply) or `error` (failed call) says why.
 - DECIDED (Arda): records go in `logs/`, one `.jsonl` file per run named by `run_id`; `logs/` is gitignored. A
-  sample log is committed (v1 item 3); which run it comes from is chosen at the eval step.
+  sample log is committed (v1 item 3); which run it comes from is chosen at the eval step. **Updated 2026-12-12:** all five eval
+  logs are committed in `results/` instead of a sample ([decision](docs/decisions.md#2026-12-12-eval-logs-committed)).
 - DECIDED (Arda, taking Claude's recommendation): `tool_version` is a constant in `runner.py`, starting at `"v1"`,
-  changed whenever `TOOL` changes, so results from different tool wordings are never mixed.
+  changed whenever `TOOL` changes, so results from different tool wordings are never mixed. **Updated 2026-12-12:** with v2 the
+  version became an argument of `run()` (`TOOL_V1`, `TOOL_V2` in `TOOLS`), so both can run; the rule is unchanged.
 - Never logged: the API key.
 - Moved to the eval step (Claude's note, not yet decided): how to score "without the validator". A proposal with a
   null zone or a null change could not be executed either, so the rule needs care. The answer key should also hold

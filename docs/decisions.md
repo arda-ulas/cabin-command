@@ -358,6 +358,15 @@ the eval and new wording. 33 ("my side") is the remaining weak spot, and v2's tr
 the project question, v2 Haiku gets more right than the keyword list (119 against 93) with no more False Execute
 commands (1 of 20 each), for this set.
 
+## 2026-12-12 Eval logs committed
+
+**DECIDED (Arda, in chat, taking Claude's recommendation):** instead of a sample (v1 item 3), all five eval logs are
+committed in `results/`: `baseline-1`, `haiku-1`, `haiku-v2-1`, `heldout-v1-1`, `heldout-v2-1` (about 540 KB,
+checked for API keys: none). Every README number can then be rebuilt with `report.py` without an API key, and
+`test_results.py` checks in CI that they still match. `logs/` stays gitignored for new runs; `live-1` (the first
+test call) stays out, since it backs no result. Public content: commands, model replies including text replies,
+tokens, cost, timings and Anthropic request ids.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
@@ -469,4 +478,5 @@ commands (1 of 20 each), for this set.
   clarify); don't act 19 of 20, with one False Execute: case 40 "turn the rear passenger seat up two degrees" was
   accepted as passenger +2. The validator rejected all 8 out-of-range proposals (21 to 28). The baseline stays
   frozen; case 40 is a result, not a bug. Observed: `python -m pytest -q`, 29 passed; ruff clean.
-  OPEN: whether `logs/baseline-1.jsonl` is the committed sample log (2026-11-19). Resume: the scorer.
+  ~~OPEN: whether `logs/baseline-1.jsonl` is the committed sample log (2026-11-19).~~ **Closed 2026-12-12**: all
+  five eval logs are committed ([decision](#2026-12-12-eval-logs-committed)). Resume: the scorer.
