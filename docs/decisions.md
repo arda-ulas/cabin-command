@@ -375,6 +375,20 @@ with its output pasted in the README and a GIF (`docs/demo.gif`) recorded with V
 installing VHS (and ttyd, which it needs) with Homebrew. The GIF and the pasted text come from the same run; text
 replies vary between runs.
 
+## 2026-12-13 Write-up
+
+**DECIDED (Arda, in chat, 2026-12-12):** the write-up does not lead with "I wrote the code; Claude was tutor and
+reviewer" (2026-12-02). It leads with what the system does, and a short "How I built it" section after the results
+says who did what: Arda set the spec and made every decision, wrote the validator, model call and logger test-first;
+from the scorer on, Claude wrote most of the code at Arda's direction; Arda read every failure, graded every text
+reply and set the v2 success test before the run. The decision log is the evidence. Chosen over the term "agentic
+engineering" (a label to defend) and a one-line disclosure (undersells the method). Research: Simon Willison on vibe
+and agentic engineering.
+
+**DECIDED (Arda, 2026-12-13):** the outline (what I built and why, how I tested it, what the first run found, one
+change, what I'd take from it, limits, how I built it, links) and Claude's draft in [`writeup.md`](writeup.md), which
+Arda read and kept as written. Where it is published (portfolio site, LinkedIn) is still OPEN.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).

@@ -233,6 +233,7 @@ wasn't fitted to the 5 that failed. ([decision](docs/decisions.md#2026-12-12-imp
 ## Design record
 
 - [`requests.md`](requests.md): the spec, acceptance cases, reason codes and check order.
+- [`docs/writeup.md`](docs/writeup.md): the one-page write-up of the project and its results.
 - [`docs/decisions.md`](docs/decisions.md): dated decisions, including the v1 definition of done.
 - [`docs/reading.md`](docs/reading.md): articles read, what I took from each, and how it applied.
 
