@@ -389,6 +389,15 @@ and agentic engineering.
 change, what I'd take from it, limits, how I built it, links) and Claude's draft in [`writeup.md`](writeup.md), which
 Arda read and kept as written. Where it is published (portfolio site, LinkedIn) is still OPEN.
 
+## 2026-12-13 Cleanup before going public
+
+**DECIDED (Arda, in chat):** history is rewritten rather than cleaned with new commits, so the commit history stays
+visible but holds nothing private. With `git filter-repo`: the internal hand-off brief and working notes are removed
+from every commit; six lines of this log (a company name, a personal schedule, a private link, two planning items
+and the old cleanup note) are removed or reworded in every version; and the commit author email becomes GitHub's
+private address. A full backup of the old history was saved outside the repo first. Making the repo public is
+Arda's step.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
