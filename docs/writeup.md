@@ -45,8 +45,9 @@ solved after the model has spoken.
 Reading the failures showed that Haiku had never been told the rule. Its tool had a one-line description, and nothing
 said to leave a field empty when the driver didn't give it. So I changed only that: the tool and field descriptions
 now say what each field means and to send `null` for anything not said. Before running it, I wrote down what would
-count as success, and added 8 new commands outside the test so I could tell whether the fix worked on new wording or
-just on the five sentences that had failed.
+count as success: fewer than 5 of the 20 commands carried out wrongly, still no valid command refused, and nothing
+that already worked getting worse. I also added 8 new commands outside the test, so I could tell whether the fix
+worked on new wording or just on the five sentences that had failed.
 
 | | Keyword list | Haiku, before | Haiku, after |
 |---|---|---|---|
@@ -65,7 +66,7 @@ the old version guessed on 4 of the 5 it should have left alone; the new one got
 - **The setup caused most of the problem.** The model's guessing came largely from what it wasn't told. Testing the
   model means testing its instructions too.
 - **Read the failures.** The headline numbers said "worse than the keyword list". Reading each failing run said why,
-  and pointed to a one-line fix.
+  and pointed to one change.
 
 ## Limits
 

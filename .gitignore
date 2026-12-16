@@ -10,3 +10,6 @@ local.properties
 
 # Run logs written by run()
 logs/
+
+# Local Claude Code settings
+.claude/

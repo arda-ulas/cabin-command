@@ -1,5 +1,10 @@
 # Decisions and open questions
 
+The working log of every design and scoring decision, with the date and who decided. It is kept as written, apart
+from private planning notes removed before the repo went public. Claude
+was used as tutor, reviewer and, from the scorer on, as the main code writer; each entry says who proposed and who
+decided.
+
 Labels: DECIDED (Arda said so, with date), INFERENCE (reasoning, may be wrong), OPEN (not chosen), UNKNOWN (no data).
 
 ## 2026-11-05 and 2026-11-06 Starting point
@@ -8,11 +13,12 @@ Labels: DECIDED (Arda said so, with date), INFERENCE (reasoning, may be wrong), 
 
 ## Concept order (DECIDED 2026-11-04)
 Prompting, structured output, tool calling, validation, then evaluation. A short glossary covers traditional ML,
-on-device models, RAG and agents. The model sits behind a small Kotlin interface so the SDK can change.
+on-device models, RAG and agents. ~~The model sits behind a small Kotlin interface so the SDK can change.~~ (Dropped
+2026-11-18: v1 is Python only.)
 
 ## 2026-11-09 Two-zone temperature demo
 
-**DECIDED.** Arda approved this scope in the November 9 Codex discussion. The first demo accepts typed requests to adjust one temperature zone in a simulated cabin. Implementation is pending.
+**DECIDED.** Arda approved this scope in the November 9 discussion. The first demo accepts typed requests to adjust one temperature zone in a simulated cabin. Implementation is pending.
 
 Reset the simulator to driver **20°C** and passenger **19°C** before each example.
 
@@ -402,8 +408,6 @@ Arda's step.
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
 - ~~OPEN: language split between the Kotlin console and the Python harness.~~ **Closed 2026-11-18**: v1 is Python-only. [Decision](#2026-11-18-v1-definition-amended).
-- OPEN: project name (cabin-command is a placeholder).
-- UNKNOWN: pricing for the Gemini Live API and Firebase AI Logic (not read).
 
 ## Log
 - 2026-11-06: repo created. First task: pick three demo commands, write the purpose line, and
