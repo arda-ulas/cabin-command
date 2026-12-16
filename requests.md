@@ -15,6 +15,8 @@ request is unclear.
 
 ## 2. Scope
 
+This is the scope of the first iteration. Sections 8 and 9 later add the model call and the logger.
+
 In:
 - One temperature change per request, in one of two zones (driver, passenger).
 - A validator that accepts, asks for clarification, or rejects, without changing the state it is given.
@@ -103,7 +105,7 @@ fractional change) are added as new rows, each with one reason and one test.
   `"driver"` and `"passenger"`; a missing zone is `None`.
 - DECIDED (Arda, 2026-11-15): tests check the decision, the reason and the final temperatures strictly. The message
   wording is not checked exactly.
-- DECIDED (Arda, 2026-11-15, after senior review): the validator only reports. It takes the state and a proposal and
+- DECIDED (Arda, 2026-11-15, after a review by a Claude agent prompted as a senior engineer): the validator only reports. It takes the state and a proposal and
   returns a result; it never changes the state it was given. Applying an accepted result to the cabin is a later, separate
   step. The result's temperatures are what the validator expects, not a confirmed cabin state.
 - DECIDED (Arda, 2026-11-15): priority for this iteration is the validator. The simulation stays minimal (two numbers).
@@ -118,9 +120,8 @@ fractional change) are added as new rows, each with one reason and one test.
 - DECIDED (Arda, 2026-11-18): a zero change is accepted with reason `ok`; it is inside the range and harmless, so
   the cabin is unchanged.
 
-## 7. Done when
+## 7. Done when (first iteration)
 
-From the Nov 20 finish line:
 - Chunk 1: one test (case 1) written first, seen failing, then passing.
 - Iteration: all cases in section 4 (three at first, four since 2026-11-16, six since 2026-11-17, nine since 2026-11-18, ten since 2026-11-19) have a passing test, and the validator was written by Arda.
 - Every test traces back to a row in section 4.
@@ -163,9 +164,11 @@ the v1 definition in `docs/decisions.md` already requires; a second review and a
   changed whenever `TOOL` changes, so results from different tool wordings are never mixed. **Updated 2026-12-12:** with v2 the
   version became an argument of `run()` (`TOOL_V1`, `TOOL_V2` in `TOOLS`), so both can run; the rule is unchanged.
 - Never logged: the API key.
-- Moved to the eval step (Claude's note, not yet decided): how to score "without the validator". A proposal with a
+- ~~Moved to the eval step (Claude's note, not yet decided): how to score "without the validator". A proposal with a
   null zone or a null change could not be executed either, so the rule needs care. The answer key should also hold
-  the expected zone and change, so an accepted wrong action is not scored as correct.
+  the expected zone and change, so an accepted wrong action is not scored as correct.~~ **Closed 2026-11-30**: the
+  key holds zone, change and decision, and without the validator a null zone or change is not executed
+  ([decision](docs/decisions.md#2026-11-30-eval-scoring-after-reading-cresta), items 1 and 5).
 - DECIDED (Arda, 2026-11-26): `run()` takes `log_dir` as an optional argument, defaulting to `"logs"`, so tests
   can write to a temporary folder instead.
 - DECIDED (Arda, 2026-11-26): `run()` catches only `anthropic.APIError` (no connection, bad key, rate limit,
