@@ -431,7 +431,7 @@ Still open, none of it code:
 - 2026-11-14 to 2026-11-16: first iteration spec and validator. Arda decided the open items from the 2026-11-13 entries
   in `requests.md` (range checked on the resulting temperature, missing zone is `None`, proposal carries a change,
   validator only reports, reason codes `missing_zone`/`out_of_range`/`ok`); `requests.md` now supersedes those OPEN
-  items. Pushed to a private repo (commit 40b7f35, spec and docs only). Arda wrote `test_validator.py` test-first (four
+  items. Pushed to a private repo (commit e85a9e6, spec and docs only). Arda wrote `test_validator.py` test-first (four
   tests: cases 1 to 3 plus passenger -5, too cold) and saw each red before green, except the cold case, whose fix he
   wrote before running. In `validator.py` Arda wrote the zone and current lookups, `new_temp`, the missing-zone check
   and the range check; Claude gave, at Arda's request, the `final` copy/write lines and the accepted `return`. Ruff
@@ -486,13 +486,13 @@ Still open, none of it code:
   test-first with a fake `call_model`, then one live run.
 - 2026-11-26: logger built. Arda wrote `run()` test-first in `runner.py` with a fake `call_model`
   (`monkeypatch`) and a temporary log folder (`tmp_path`). Test A (accepted tool call) went red on the missing
-  `run`, then green (commit 213916c). Arda decided `log_dir` is an optional argument, `run()` catches only
+  `run`, then green (commit bfce722). Arda decided `log_dir` is an optional argument, `run()` catches only
   `anthropic.APIError` (our own bugs still crash), and a failed call is logged and `run()` returns so an eval
   continues (`requests.md` §9). Test C (failed call: the fake raises `APIConnectionError`) and Test B (text-only
   reply: a real `TextBlock`, `stop_reason: end_turn`) each went red first, C on the escaping error and B on
   `validate(None)`. Arda chose to move the file writing into a `write_record` helper so every path writes one
   line. At Arda's request Claude wrote the record dict, most asserts, the `except` branch and the text-only `if`
-  (commit d0f2628). `logs/` gitignored. Live run `live-1`: case 1 accepted, 455 tokens in / 75 out, $0.000083,
+  (commit 662d120). `logs/` gitignored. Live run `live-1`: case 1 accepted, 455 tokens in / 75 out, $0.000083,
   about 3.6 s; the Test A fake (457 / 75) matched. Observed: `python -m pytest -q`, 15 passed. Resume: the eval
   set (consider a "rear seats" case), then CI.
 - 2026-12-03: keyword baseline built (spec: [2026-12-01](#2026-12-01-baseline-for-the-eval)).
