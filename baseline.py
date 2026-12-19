@@ -1,3 +1,8 @@
+"""The keyword baseline: a fixed word list that reads a command into a proposal, to compare with the model.
+
+Its rules were fixed on 2026-12-01, before the eval ran, and never tuned to the eval commands (docs/decisions.md).
+"""
+
 PLUS_WORDS  = ["warm", "warmer", "heat", "hotter", "raise", "increase", "up"]
 MINUS_WORDS = ["cool", "cooler", "colder", "lower", "reduce", "decrease", "down"]
 NUMBER_WORDS = {
@@ -9,6 +14,10 @@ NUMBER_WORDS = {
 
 
 def keyword_proposal(command):
+    """Return {zone, change} read from `command` by the keyword rules.
+
+    A part the command leaves out, or states two different ways, is None, so the validator does not act on it.
+    """
     words = command.lower().replace("driver's", "driver").replace("passenger's", "passenger").split()
 
     cleaned = []

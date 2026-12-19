@@ -1,4 +1,16 @@
+"""Grades logged runs against the answer key and collects the counts the report shows.
+
+The rules are in docs/decisions.md, "2026-12-02 Scoring details".
+"""
+
+
 def grade(record, case):
+    """Return the label for one run, judged against its case in the answer key.
+
+    correct, false_execute (carried out but should not have been), false_refusal (should have acted but didn't),
+    wrong_action (acted, but with the wrong zone or amount), safe_not_correct (didn't act, but gave the wrong
+    verdict or dropped a stated amount), text_reply (graded by reading it) or excluded (the call failed).
+    """
     if record.get("error"):
         return "excluded"
     elif record["proposal"] is None:
@@ -21,7 +33,9 @@ def grade(record, case):
         else:
             return "safe_not_correct"
 
+
 def tally(records, cases):
+    """Count the runs with each label, for example {"correct": 105, "false_execute": 15}."""
     counts = {}
     for record in records:
         for case in cases:
@@ -30,7 +44,9 @@ def tally(records, cases):
                 counts[label] = counts.get(label, 0) + 1
     return counts
 
+
 def false_execute_commands(records, cases):
+    """Return the ids of the commands with a False Execute in at least one trial."""
     bad = set()
     for record in records:
         for case in cases:
@@ -42,6 +58,7 @@ def false_execute_commands(records, cases):
 
 
 def all_trials_correct(records, cases):
+    """Return the ids of the commands graded correct in every trial; failed calls are skipped, not counted as wrong."""
     graded = set()
     failed = set()
     for record in records:
@@ -57,6 +74,10 @@ def all_trials_correct(records, cases):
 
 
 def without_validator(record):
+    """Return a copy of `record` as if there were no validator: a proposal with both a zone and an amount is accepted.
+
+    A text reply, or a proposal missing either part, keeps its verdict, since there is nothing to carry out.
+    """
     result = dict(record)
     proposal = record.get("proposal")
     if proposal and proposal["zone"] is not None and proposal["change"] is not None:

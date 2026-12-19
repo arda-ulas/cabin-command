@@ -1,3 +1,8 @@
+"""Prints the eval table for one log, with and without the validator.
+
+Run: python report.py <log> [held-out]
+"""
+
 import json
 import sys
 from pathlib import Path
@@ -19,11 +24,13 @@ ROW_NAMES = [
 
 
 def load_records(path):
+    """Read a JSON Lines log into a list of records."""
     lines = Path(path).read_text().splitlines()
     return [json.loads(line) for line in lines]
 
 
 def report_rows(records, cases):
+    """Return one (row name, with validator, without validator) tuple per row of the table."""
     what_if = [without_validator(record) for record in records]
     with_validator = column(records, cases)
     no_validator = column(what_if, cases)
@@ -31,6 +38,7 @@ def report_rows(records, cases):
 
 
 def column(records, cases):
+    """Return one column of the table in ROW_NAMES order, written as "count / total" (failed calls as a plain count)."""
     act = {case["id"] for case in cases if case["decision"] == "accepted"}
     dont_act = {case["id"] for case in cases if case["decision"] != "accepted"}
     graded = [record for record in records if not record.get("error")]
@@ -51,6 +59,7 @@ def column(records, cases):
 
 
 def markdown_table(rows):
+    """Format the rows as a Markdown table."""
     lines = ["| | With validator | Without |", "|---|---|---|"]
     lines += [f"| {name} | {with_validator} | {no_validator} |" for name, with_validator, no_validator in rows]
     return "\n".join(lines)

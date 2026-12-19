@@ -26,7 +26,7 @@ commands. Stage: before the eval (v1 item 4).
 Arda read sections 2.3 and 4.2 and discussed Table 4 and the conclusion with Claude, who read the full text.
 
 Takeaways (Arda's words):
-1. Zero false executes means nothing if it refuses everything.
+1. Zero False Executes means nothing if it refuses everything.
 2. They only recommended a validator, ours measures with and without it.
 
 Takeaway (Claude's wording, agreed in discussion):
