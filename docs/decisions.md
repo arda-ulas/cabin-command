@@ -404,6 +404,22 @@ and the old cleanup note) are removed or reworded in every version; and the comm
 private address. A full backup of the old history was saved outside the repo first. Making the repo public is
 Arda's step.
 
+## 2026-12-19 v1 closed
+
+**DECIDED (Arda, in chat, 2026-12-19):** v1 is closed, and this commit is tagged `v1`. All seven items of the
+[2026-11-18 definition](#2026-11-18-v1-definition-amended) and all six
+[finish-line additions](#2026-12-02-finish-line-additions) are done. State at close: 69 tests pass, ruff is clean,
+CI passes, and every eval log behind the README figures is in `results/`.
+
+The [stop rule](#2026-11-13-cabin-command-moves-to-the-centre) applies: further work needs a concrete reason. A v2
+would start from the limitations listed in the README.
+
+Still open, none of it code:
+- Making the repo public (Arda's step). After that, GitHub support can be asked to purge the commit hashes from
+  before the 2026-12-13 history rewrite, which may still open by direct link.
+- Where the write-up is published (portfolio site, LinkedIn).
+- Project 2: no idea yet.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
