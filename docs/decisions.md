@@ -420,6 +420,19 @@ Still open, none of it code:
 - Where the write-up is published (portfolio site, LinkedIn).
 - Project 2: no idea yet.
 
+## 2026-12-24 Purge before going public
+
+Corrects the order in the 2026-12-19 entry above, which put going public first and the purge after. A check on
+2026-12-19 found that commits from before the 2026-12-13 history rewrite still open on GitHub by their IDs, along with
+the files the rewrite removed. Making the repo public first would publish them.
+
+**DECIDED (Arda, in chat, 2026-12-19):** ask GitHub Support to purge the old commits, and keep the repo private until
+they confirm. The request was filed the same day. The check after the purge: an old commit ID such as `516eecd` gives
+a 404. If Support declines or doesn't answer in time, the fallback is a fresh repo: rename this one, keep it private,
+and push the clean history and the `v1` tag to a new `cabin-command`.
+
+Status 2026-12-24: no reply from GitHub yet, and the old commits still open. The repo is still private.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
