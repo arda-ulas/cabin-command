@@ -103,6 +103,6 @@ no rear zone, and offered the stated amount for a front zone. All 9 replies were
 ## After v2
 
 The improvement loop acted on the two Haiku causes by telling the model when to send null
-([results](../README.md#improvement-loop-v2)). Guessed amounts (34 to 37) are gone: v2 sent a null change in every
+([results](../README.md#what-failed-and-the-one-change)). Guessed amounts (34 to 37) are gone: v2 sent a null change in every
 trial. The guessed zone (33) is reduced, not gone: one of three v2 trials still picked the driver. The keyword list
 causes are unchanged, since the baseline stays frozen.

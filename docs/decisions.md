@@ -1,9 +1,8 @@
 # Decisions and open questions
 
 The working log of every design and scoring decision, with the date and who decided. It is kept as written, apart
-from private planning notes removed before the repo went public. Claude
-was used as tutor, reviewer and, from the scorer on, as the main code writer; each entry says who proposed and who
-decided.
+from private planning notes removed before the repo went public. Claude was used throughout, for planning, code and
+review; each entry says who proposed and who decided.
 
 Labels: DECIDED (Arda said so, with date), INFERENCE (reasoning, may be wrong), OPEN (not chosen), UNKNOWN (no data).
 
@@ -133,7 +132,7 @@ and is reported on its own line. Source: [reading record](reading.md).
 
 Claude wrote both files at Arda's request. Arda identified the packages and the step order. `httpx2` is listed because
 `test_runner.py` imports it directly. The README's "Python 3.10 or newer" was wrong: `datetime.UTC` needs 3.11.
-Observed: first run on `9f00395` passed on GitHub (clean install, ruff clean, 15 tests passed), so v1 item 5 is done.
+Observed: first run on `92c1715` passed on GitHub (clean install, ruff clean, 15 tests passed), so v1 item 5 is done.
 
 ## 2026-12-01 Baseline for the eval
 
@@ -433,6 +432,14 @@ and push the clean history and the `v1` tag to a new `cabin-command`.
 
 Status 2026-12-24: no reply from GitHub yet, and the old commits still open. The repo is still private.
 
+## 2026-12-29 Move to a fresh repo
+
+**DECIDED (Arda, in chat, 2026-12-29):** use the fallback from the 2026-12-24 entry instead of waiting for GitHub
+Support. The commits and the `v1` tag move to a new `cabin-command` repo, and the earlier repo stays private. Before
+the move, the history was rewritten once more to remove private planning notes from this log. The dates, the messages
+and every other file did not change; the commit IDs did, and the ones quoted in this log were updated. `516eecd`,
+named above, is from the earlier repo and does not open here.
+
 ## Open
 - ~~OPEN: the three demo commands (proposals: cabin temperature 16 to 28 C, seat heater level, drive mode).~~ **Superseded November 9.** [First demo decision](#2026-11-09-two-zone-temperature-demo). The allowed range is still open.
 - ~~OPEN: model choice (on-device or API) and the account it needs. No Firebase or API account exists.~~ **Closed 2026-11-18**: API, Claude Haiku 5.5, Anthropic account created by Arda. [Decision](#2026-11-18-model-provider-and-budget).
@@ -444,11 +451,11 @@ Status 2026-12-24: no reply from GitHub yet, and the old commits still open. The
 - 2026-11-14 to 2026-11-16: first iteration spec and validator. Arda decided the open items from the 2026-11-13 entries
   in `requests.md` (range checked on the resulting temperature, missing zone is `None`, proposal carries a change,
   validator only reports, reason codes `missing_zone`/`out_of_range`/`ok`); `requests.md` now supersedes those OPEN
-  items. Pushed to a private repo (commit e85a9e6, spec and docs only). Arda wrote `test_validator.py` test-first (four
+  items. Pushed to a private repo (commit bad3a4f, spec and docs only). Arda wrote `test_validator.py` test-first (four
   tests: cases 1 to 3 plus passenger -5, too cold) and saw each red before green, except the cold case, whose fix he
   wrote before running. In `validator.py` Arda wrote the zone and current lookups, `new_temp`, the missing-zone check
   and the range check; Claude gave, at Arda's request, the `final` copy/write lines and the accepted `return`. Ruff
-  added and run. Observed: `python -m pytest -q`, 4 passed (2026-11-16). Nothing committed since 40b7f35.
+  added and run. Observed: `python -m pytest -q`, 4 passed (2026-11-16). Nothing committed since bad3a4f.
   Cold case added as row 4 in `requests.md` section 4 (request wording drafted by Claude). Resume: boundary tests at
   exactly 16 and 28.
 - 2026-11-17: boundary tests. Arda worked out the edge changes (+9 to 28, -3 to 16) and wrote both tests; they passed
@@ -499,13 +506,13 @@ Status 2026-12-24: no reply from GitHub yet, and the old commits still open. The
   test-first with a fake `call_model`, then one live run.
 - 2026-11-26: logger built. Arda wrote `run()` test-first in `runner.py` with a fake `call_model`
   (`monkeypatch`) and a temporary log folder (`tmp_path`). Test A (accepted tool call) went red on the missing
-  `run`, then green (commit bfce722). Arda decided `log_dir` is an optional argument, `run()` catches only
+  `run`, then green (commit 1d085a3). Arda decided `log_dir` is an optional argument, `run()` catches only
   `anthropic.APIError` (our own bugs still crash), and a failed call is logged and `run()` returns so an eval
   continues (`requests.md` §9). Test C (failed call: the fake raises `APIConnectionError`) and Test B (text-only
   reply: a real `TextBlock`, `stop_reason: end_turn`) each went red first, C on the escaping error and B on
   `validate(None)`. Arda chose to move the file writing into a `write_record` helper so every path writes one
   line. At Arda's request Claude wrote the record dict, most asserts, the `except` branch and the text-only `if`
-  (commit 662d120). `logs/` gitignored. Live run `live-1`: case 1 accepted, 455 tokens in / 75 out, $0.000083,
+  (commit 395b115). `logs/` gitignored. Live run `live-1`: case 1 accepted, 455 tokens in / 75 out, $0.000083,
   about 3.6 s; the Test A fake (457 / 75) matched. Observed: `python -m pytest -q`, 15 passed. Resume: the eval
   set (consider a "rear seats" case), then CI.
 - 2026-12-03: keyword baseline built (spec: [2026-12-01](#2026-12-01-baseline-for-the-eval)).

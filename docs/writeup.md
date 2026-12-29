@@ -14,7 +14,7 @@ more of them right without carrying out more that it shouldn't?**
 
 ## How I tested it
 
-I wrote 40 commands with an answer key: 20 that should be carried out and 20 that should not, such as "make the
+The test has 40 commands with an answer key: 20 that should be carried out and 20 that should not, such as "make the
 passenger side 10 degrees warmer" (too hot), "make it two degrees warmer" (which side?) or "make the passenger side
 warmer" (by how much?). Each command ran three times through two readers: Haiku, and a keyword list fixed before the
 test. Every result was scored with and without the validator.
@@ -77,12 +77,14 @@ and a real product would ask "by how much?" rather than refuse.
 
 ## How I built it
 
-I built Cabin Command with Claude as a coding partner. I set the spec and made every design decision; the
-[decision log](decisions.md) records each one, dated, with who proposed it and who decided. I wrote the validator,
-the model call and the logger myself, test-first, with Claude as tutor. From the scorer on, Claude wrote most of the
-code at my direction, in small test-first steps I reviewed. I read every failing run, graded every text reply myself,
-and wrote down the success test for the second run before running it. Claude also ran outside reviews of the project and summarised
-the papers I read.
+I worked in small steps: write down what should happen, write a test, build it, review it. Claude was part of that
+throughout, for planning, code, reviews and summarising papers.
+
+I set the spec and made the design decisions. The [decision log](decisions.md) records each one, dated, with who
+proposed it and who decided. I wrote the core (the validator, the model call and the logger) with Claude's help, then
+used Claude to build the eval runner, the scorer and the report, reviewing each step.
+
+I read every failing run and graded every text reply. I also set the success test for the second run before running it.
 
 ## Links
 

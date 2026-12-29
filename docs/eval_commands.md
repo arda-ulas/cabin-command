@@ -1,4 +1,4 @@
-# Eval commands (draft)
+# Eval commands
 
 The commands and answer key for the v1 eval. Mix and kinds:
 [decision](decisions.md#2026-12-01-eval-command-mix). Keys use the 20 / 19 start (driver / passenger), decided
